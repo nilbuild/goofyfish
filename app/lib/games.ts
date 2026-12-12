@@ -56,6 +56,15 @@ const allGames: Game[] = [
     controls: 'hold',
   },
   {
+    slug: 'rapids',
+    name: 'Quack Rapids',
+    tagline: 'Rescue ducklings in a speedboat with a pack of crocs on your tail',
+    description:
+      'Rescue ducks across twelve riverside adventures. Catch mystery parcels, jump logs and dodge Snapjaw, then keep going on a fresh course.',
+    addedAt: '2026-12-12',
+    controls: 'steer',
+  },
+  {
     slug: 'getaway',
     name: 'Getaway',
     tagline: 'Grab the cash, drift away and make the cops pile up',
