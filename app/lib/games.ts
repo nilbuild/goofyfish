@@ -56,6 +56,15 @@ const allGames: Game[] = [
     controls: 'hold',
   },
   {
+    slug: 'getaway',
+    name: 'Getaway',
+    tagline: 'Grab the cash, drift away and make the cops pile up',
+    description:
+      'Steer a tiny getaway car through the city and trick the cops into crashing for bigger payouts. Hit ramps, smash through glass and dodge the helicopter spotlight. Three hits and you’re busted.',
+    addedAt: '2026-12-12',
+    controls: 'steer',
+  },
+  {
     slug: 'skirmish',
     name: 'Skirmish',
     tagline: 'Drop an army, build fences, watch the brawl',
