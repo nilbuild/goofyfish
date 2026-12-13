@@ -56,6 +56,15 @@ const allGames: Game[] = [
     controls: 'hold',
   },
   {
+    slug: 'stitch',
+    name: 'Stitch It',
+    tagline: 'Ride a needle, dodge the buttons and weave through gold rings',
+    description:
+      'Tap to switch sides of the fabric before you snag a button, pin or loose thread. Switch on gold rings to build a streak and mend lost hearts. Stitch patches to unlock new fabrics, then save the pattern you made.',
+    addedAt: '2026-12-13',
+    controls: 'tap',
+  },
+  {
     slug: 'rapids',
     name: 'Quack Rapids',
     tagline: 'Rescue ducklings in a speedboat with a pack of crocs on your tail',

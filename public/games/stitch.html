@@ -1,0 +1,2472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Stitch It</title>
+    <style>
+      :root {
+        --paper: #ffffff;
+        --card: #ffffff;
+        --ink: #1f2329;
+        --muted: #7a7a7a;
+        --soft: #a3a3a3;
+        --faint: #d4d4d4;
+        --line: #ededed;
+        --dot: rgba(31, 41, 55, 0.13);
+        --chip: #f5f5f5;
+        --ring: rgba(0, 0, 0, 0.06);
+        --butter: #fde68a;
+        --butter-hi: #fcd34d;
+        --butter-soft: #fef3c7;
+        --umber: #78350f;
+        --amber: #b45309;
+        --font: 'Balsamiq Sans', 'Comic Sans MS', ui-rounded, system-ui, sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        color: var(--ink);
+        overflow: hidden;
+        background-color: var(--paper);
+        background-image: radial-gradient(circle, var(--dot) 0.8px, transparent 1px);
+        background-size: 24px 24px;
+        background-position: 12px 12px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        font-family: var(--font);
+        font-weight: 400;
+      }
+      h1,
+      b,
+      strong {
+        font-weight: 400;
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        cursor: pointer;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        background: none;
+        cursor: pointer;
+        outline: none;
+        padding: 0;
+      }
+      .panel {
+        background: var(--card);
+        border-radius: 14px;
+        box-shadow:
+          0 0 0 1px var(--ring),
+          0 2px 8px rgba(0, 0, 0, 0.04),
+          0 1px 2px rgba(0, 0, 0, 0.03);
+      }
+      .label {
+        font-size: 13px;
+        color: var(--muted);
+        line-height: 1.2;
+      }
+
+      #hud {
+        position: fixed;
+        left: 0;
+        top: 0;
+        padding: calc(env(safe-area-inset-top, 0px) + 20px) 0 0 max(20px, env(safe-area-inset-left, 0px));
+        pointer-events: none;
+        transition: opacity 0.35s ease;
+      }
+      #hud.hidden {
+        opacity: 0;
+      }
+      .board {
+        padding: 14px 18px;
+        display: flex;
+        align-items: flex-end;
+        gap: 28px;
+      }
+      .stat .label {
+        margin-top: 6px;
+      }
+      #score {
+        font-size: 44px;
+        line-height: 0.85;
+        font-variant-numeric: tabular-nums;
+        display: inline-block;
+        transform-origin: left bottom;
+      }
+      #score.bump {
+        animation: bump 0.35s ease;
+      }
+      @keyframes bump {
+        0% {
+          transform: scale(1);
+        }
+        35% {
+          transform: scale(1.12);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+      #best {
+        font-size: 22px;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+
+      #hint {
+        position: fixed;
+        left: 50%;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);
+        transform: translateX(-50%);
+        font-size: 14.5px;
+        color: var(--muted);
+        white-space: nowrap;
+        pointer-events: none;
+        transition: opacity 0.4s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      #hint.hidden {
+        opacity: 0;
+      }
+      kbd {
+        font: inherit;
+        font-size: 12px;
+        color: #5a5a5a;
+        background: var(--chip);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.07);
+        border-radius: 6px;
+        padding: 3px 8px;
+        line-height: 1.25;
+      }
+      @media (hover: none) {
+        .kbd-only {
+          display: none;
+        }
+      }
+
+      #overlay {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 20px;
+        background: rgba(20, 22, 26, 0.24);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        overflow-y: auto;
+      }
+      #overlay.on {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .card {
+        width: min(360px, 100%);
+        background: var(--card);
+        border-radius: 18px;
+        padding: 28px;
+        transform: translateY(12px);
+        transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+        display: none;
+      }
+      #overlay.on .card.show {
+        transform: none;
+      }
+      .card.show {
+        display: block;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+      .logo {
+        width: 46px;
+        height: 46px;
+        border-radius: 12px;
+        background: #262626;
+        display: grid;
+        place-items: center;
+        margin-bottom: 20px;
+      }
+      .logo svg {
+        width: 26px;
+        height: 26px;
+      }
+      .title {
+        font-size: 32px;
+        line-height: 1;
+        margin: 0;
+      }
+      .keys {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 15px;
+        margin: 18px 0 10px;
+      }
+      .tag {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.5;
+        margin: 0 0 26px;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        font-size: 13px;
+        padding: 3px 9px;
+        border-radius: 7px;
+        background: var(--butter);
+        color: var(--umber);
+        white-space: nowrap;
+      }
+      .actions {
+        display: flex;
+        gap: 10px;
+      }
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 50px;
+        border-radius: 12px;
+        font-size: 17px;
+        transition:
+          transform 0.12s,
+          background 0.2s;
+      }
+      .btn:active {
+        transform: scale(0.98);
+      }
+      .btn.primary {
+        flex: 1;
+        background: var(--butter);
+        color: var(--umber);
+        box-shadow:
+          0 0 0 1px rgba(180, 83, 9, 0.2),
+          0 2px 8px rgba(0, 0, 0, 0.04);
+      }
+      .btn.primary kbd {
+        background: rgba(255, 255, 255, 0.55);
+        color: #92400e;
+        box-shadow: none;
+      }
+      .btn.ghost {
+        width: 50px;
+        flex: none;
+        background: var(--chip);
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.05);
+      }
+      @media (hover: hover) {
+        .btn.primary:hover {
+          background: var(--butter-hi);
+        }
+        .btn.ghost:hover {
+          background: #ececec;
+        }
+      }
+      .btn svg {
+        width: 19px;
+        height: 19px;
+      }
+      .foot {
+        text-align: center;
+        color: var(--soft);
+        font-size: 13px;
+        line-height: 1.5;
+        margin-top: 22px;
+      }
+      .foot:empty {
+        display: none;
+      }
+      .exit {
+        display: block;
+        width: fit-content;
+        margin: 18px auto 0;
+        font-size: 14px;
+        color: var(--soft);
+        text-decoration: none;
+      }
+      @media (hover: hover) {
+        .exit:hover {
+          color: var(--ink);
+        }
+      }
+      .result {
+        display: flex;
+        align-items: flex-end;
+        gap: 36px;
+        margin: 22px 0 28px;
+      }
+      .result .label {
+        margin-top: 8px;
+      }
+      #endScore {
+        font-size: 72px;
+        line-height: 0.8;
+        font-variant-numeric: tabular-nums;
+        display: block;
+      }
+      #endBest {
+        font-size: 32px;
+        line-height: 0.9;
+        font-variant-numeric: tabular-nums;
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
+        transform: translate(-50%, 20px);
+        background: #262626;
+        color: #fff;
+        font-size: 14px;
+        padding: 10px 16px;
+        border-radius: 10px;
+        opacity: 0;
+        pointer-events: none;
+        transition:
+          opacity 0.25s,
+          transform 0.25s;
+        white-space: nowrap;
+        z-index: 5;
+      }
+      #toast.on {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+      .back {
+        position: fixed;
+        z-index: 6;
+        top: calc(env(safe-area-inset-top, 0px) + 22px);
+        right: max(20px, env(safe-area-inset-right, 0px));
+        font-size: 14px;
+        color: var(--soft);
+        text-decoration: none;
+      }
+      .back:hover {
+        color: var(--ink);
+      }
+      @media (max-width: 420px) {
+        #hud {
+          padding-left: max(14px, env(safe-area-inset-left, 0px));
+          padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+        }
+        .board {
+          padding: 12px 14px;
+        }
+        #score {
+          font-size: 38px;
+        }
+        .back {
+          top: calc(env(safe-area-inset-top, 0px) + 16px);
+          right: max(14px, env(safe-area-inset-right, 0px));
+          font-size: 13px;
+        }
+      }
+      @font-face {
+        font-family: 'Balsamiq Sans';
+        font-display: swap;
+        src: url('../fonts/balsamiq-sans.woff2') format('woff2');
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button:focus-visible,
+      a:focus-visible {
+        outline: 3px solid #b45309;
+        outline-offset: 4px;
+      }
+      canvas:not(#c) {
+        position: static;
+        display: block;
+        height: auto;
+        cursor: inherit;
+      }
+      .back {
+        color: #56565a;
+        background: #fff;
+        padding: 6px 11px;
+        box-shadow: 0 0 0 1px #14141419;
+        border-radius: 16px;
+        top: max(env(safe-area-inset-top), 16px);
+      }
+      #overlay {
+        background: #3c393528;
+        z-index: 2;
+        padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+      }
+      .card {
+        width: min(386px, 100%);
+        padding: 23px 27px 20px;
+        text-align: center;
+        box-shadow:
+          0 3px 0 #1f232920,
+          0 6px 26px #0001;
+        border: 1px solid #1f232915;
+      }
+      #cover {
+        width: 94%;
+        margin: 0 auto 5px;
+      }
+      .title {
+        font-size: 40px;
+        letter-spacing: -1.3px;
+        -webkit-text-stroke: 0.9px;
+      }
+      .tag {
+        margin: 10px 0 19px;
+        color: #5b5c60;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      .btn.primary {
+        font-size: 19px;
+        -webkit-text-stroke: 0.3px;
+      }
+      .foot {
+        margin-top: 13px;
+        color: #696969;
+        font-size: 14px;
+      }
+      .link {
+        color: #393939;
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 10px 3px;
+      }
+      .link svg {
+        height: 19px;
+        width: 19px;
+      }
+      .board {
+        gap: 20px;
+        align-items: center;
+        padding: 13px 16px;
+      }
+      #tools {
+        position: fixed;
+        top: calc(57px + env(safe-area-inset-top));
+        right: max(17px, env(safe-area-inset-right));
+        display: flex;
+        gap: 6px;
+      }
+      #tools button {
+        width: 39px;
+        height: 39px;
+        border: 1px solid #0001;
+        display: grid;
+        place-items: center;
+      }
+      #tools svg {
+        width: 21px;
+        height: 21px;
+        stroke: #222;
+        stroke-width: 2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      #hearts {
+        display: flex;
+        gap: 4px;
+        margin-bottom: 7px;
+      }
+      #hearts svg {
+        width: 21px;
+        height: 19px;
+      }
+      #chain {
+        font-size: 14px;
+        text-align: center;
+        color: var(--amber);
+      }
+      #progress {
+        margin-top: 10px;
+        padding: 6px 13px 6px 7px;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        width: max-content;
+        text-align: left;
+      }
+      #nextPatch {
+        width: 44px;
+      }
+      #progressTitle {
+        font-size: 14px;
+      }
+      #progressCount {
+        font-size: 13px;
+        color: #777;
+        margin-top: 3px;
+      }
+      #hint {
+        background: #fff;
+        border: 1px solid #0001;
+        border-radius: 28px;
+        padding: 10px 17px;
+        color: #393939;
+      }
+      #hint strong {
+        color: var(--amber);
+      }
+      #banner {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        top: max(26px, env(safe-area-inset-top));
+        color: #272626;
+        font-size: 18px;
+        text-align: center;
+        pointer-events: none;
+        line-height: 1.4;
+        background: #fff;
+        padding: 8px 15px;
+        border-radius: 15px;
+      }
+      .result {
+        align-items: center;
+        justify-content: space-around;
+        gap: 15px;
+        margin: 20px 0;
+      }
+      .result .label {
+        margin-top: 12px;
+      }
+      #sampler {
+        width: 100%;
+        margin: 8px 0 13px;
+      }
+      #reason {
+        margin-top: 10px;
+        color: #535353;
+        font-size: 16px;
+      }
+      #endFoot {
+        min-height: 22px;
+        margin: 0 0 15px;
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin: 18px 0;
+      }
+      #grid button {
+        border: 1.5px solid #0002;
+        border-radius: 12px;
+        padding: 9px 3px;
+        font-size: 14px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        line-height: 1.35;
+      }
+      #grid button:disabled {
+        color: #777;
+      }
+      #grid button[aria-pressed='true'] {
+        border: 2px solid #171717;
+        background: #fff7d9;
+        padding: 8px 2.5px;
+      }
+      #grid canvas {
+        width: 84%;
+      }
+      #grid small {
+        margin-top: 3px;
+        font-size: 12px;
+        color: #6b6564;
+      }
+      #closet h2,
+      #pauseCard h2 {
+        font-size: 29px;
+        margin: 0;
+        font-weight: 400;
+      }
+      #selection {
+        min-height: 30px;
+        font-size: 15px;
+        color: #555;
+      }
+      #pauseCard .link {
+        margin-top: 12px;
+      }
+      @media (max-width: 620px) {
+        .board {
+          gap: 15px;
+          padding: 12px 14px;
+        }
+        #score {
+          font-size: 35px;
+        }
+        #best {
+          font-size: 20px;
+        }
+        #tools {
+          right: 12px;
+          top: calc(54px + env(safe-area-inset-top));
+        }
+        #banner {
+          top: calc(154px + env(safe-area-inset-top));
+          font-size: 15px;
+        }
+        #hint {
+          font-size: 14px;
+          padding: 9px 13px;
+        }
+        .card {
+          padding: 18px 20px;
+        }
+        .back {
+          top: max(12px, env(safe-area-inset-top));
+        }
+      }
+      @media (max-height: 560px) {
+        .card {
+          padding: 15px 24px;
+        }
+        #cover {
+          width: 53%;
+        }
+        .title {
+          font-size: 30px;
+        }
+        .tag {
+          font-size: 14px;
+          margin: 7px 0 12px;
+        }
+        .foot {
+          margin-top: 8px;
+        }
+        #grid canvas {
+          width: 48%;
+        }
+        #grid {
+          margin: 6px 0;
+          gap: 4px;
+        }
+        #grid button {
+          padding: 3px;
+        }
+        #sampler {
+          width: 74%;
+          margin: 4px auto;
+        }
+        .result {
+          margin: 14px 0;
+        }
+        #endScore {
+          font-size: 50px;
+        }
+        #progress {
+          display: none;
+        }
+        #hint {
+          bottom: 9px;
+        }
+        #banner {
+          font-size: 14px;
+          top: 12px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="c" aria-label="Tap to switch sides of the fabric"></canvas>
+    <a class="back" href="/" target="_top">← all games</a>
+    <div id="hud" hidden>
+      <div class="board panel">
+        <div class="stat">
+          <div id="score">0</div>
+          <div class="label">Score</div>
+        </div>
+        <div class="stat">
+          <div id="best">0</div>
+          <div class="label">Best</div>
+        </div>
+        <div>
+          <div id="hearts"></div>
+          <div id="chain">3 lives</div>
+        </div>
+      </div>
+      <div class="panel" id="progress">
+        <canvas id="nextPatch" width="128" height="128"></canvas>
+        <div>
+          <div id="progressTitle"></div>
+          <div id="progressCount"></div>
+        </div>
+      </div>
+    </div>
+    <div id="hint" hidden>
+      <span id="tip">Tap to switch sides</span>
+      <span class="kbd-only">or</span>
+      <kbd class="kbd-only">Space</kbd>
+    </div>
+    <div id="banner" class="panel" hidden></div>
+    <div id="overlay" class="on">
+      <section class="card panel show" id="startCard">
+        <canvas id="cover" width="900" height="370"></canvas>
+        <h1 class="title">Stitch It</h1>
+        <p class="tag">
+          Tap to switch sides and dodge the buttons.
+          <br />
+          Switch on a gold ring for a bonus.
+        </p>
+        <div class="actions">
+          <button class="btn primary" id="playBtn">
+            Play
+            <kbd class="kbd-only">Space</kbd>
+          </button>
+        </div>
+        <div class="foot" id="startFoot"></div>
+        <button class="link patches"></button>
+      </section>
+      <section class="card panel" id="endCard">
+        <div class="row">
+          <span id="reason">Thread snapped!</span>
+          <span id="endChip" class="chip">New best</span>
+        </div>
+        <div class="result">
+          <div>
+            <span id="endScore">0</span>
+            <div class="label">Score</div>
+          </div>
+          <div>
+            <span id="endBest">0</span>
+            <div class="label">Best</div>
+          </div>
+          <div>
+            <span id="streak" style="font-size: 32px"></span>
+            <div class="label">Best streak</div>
+          </div>
+        </div>
+        <canvas id="sampler" width="960" height="282" aria-label="Your stitch pattern"></canvas>
+        <div class="foot" id="endFoot"></div>
+        <div class="actions">
+          <button class="btn primary" id="againBtn">
+            Play again
+            <kbd class="kbd-only">Space</kbd>
+          </button>
+          <button class="btn ghost" id="shareBtn" aria-label="Save stitch pattern" title="Download your stitch pattern">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+          </button>
+        </div>
+        <button class="link patches"></button>
+      </section>
+      <section class="card panel" id="closet">
+        <h2>Patch book</h2>
+        <div class="foot">
+          Clear obstacles to stitch each patch.
+          <br />
+          Finish one to unlock its fabric and thread.
+        </div>
+        <div id="grid"></div>
+        <div id="selection"></div>
+        <div class="actions"><button class="btn primary" id="done">Done</button></div>
+      </section>
+      <section class="card panel" id="pauseCard">
+        <h2>Paused</h2>
+        <p class="tag">
+          Tap or press Space to switch sides.
+          <br />
+          Five gold rings in a row mend a heart.
+        </p>
+        <div class="actions">
+          <button class="btn primary" id="resume">
+            Resume
+            <kbd class="kbd-only">Space</kbd>
+          </button>
+        </div>
+        <button class="link" id="home">End run</button>
+      </section>
+    </div>
+    <div id="tools" hidden>
+      <button class="panel" id="sound" aria-label="Mute" title="Sound (M)">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9h4l5-4v14l-5-4H3z" />
+          <path id="waves" d="M16 8q4 4 0 8 M19 5q7 7 0 14" />
+        </svg>
+      </button>
+      <button class="panel" id="pause" aria-label="Pause" title="Pause (P)">
+        <svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="3.5" /></svg>
+      </button>
+    </div>
+    <div id="toast" role="status"></div>
+
+    <script>
+      const SLUG = 'stitch';
+      const COL = {
+        bg: '#ffffff',
+        ink: '#141414',
+        fig: '#141414',
+        muted: '#737373',
+        faint: '#d4d4d4',
+        butter: '#fde68a',
+        accent: '#b45309',
+        dot: 'rgba(31,41,55,0.13)',
+      };
+      const cv = document.getElementById('c');
+      let ctx = cv.getContext('2d');
+
+      // Shared building blocks, copied from references/snippets.js. Keep what you use, delete the rest.
+
+      // ── Helpers ────────────────────────────────────────────────────────────────
+
+      const lerp = (a, b, k) => a + (b - a) * k;
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const EASE = {
+        soft: (k) => 0.5 - Math.cos(Math.PI * k) / 2,
+      };
+
+      function mulberry(a) {
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // Classic stick figure with two-link arms and legs.
+      const THIGH = 30,
+        SHIN = 30,
+        UARM = 21,
+        FARM = 21;
+      const LIMB = 5,
+        ARM = 4.2,
+        TORSO = 8.5,
+        HEAD_R = 10.1,
+        FAR = '#9a9a9a';
+      const BASE = {
+        face: 1,
+        head: [0, -121],
+        chest: [0, -96],
+        hip: [0, -65],
+        fF: [1, -8],
+        fB: [-4, -8],
+        kF: [22, -38],
+        kB: [10, -38],
+        hF: [3, -57],
+        hB: [-1, -57],
+        eF: [-6, -78],
+        eB: [-6, -78],
+      };
+      const mk = (o, base = BASE) => Object.assign({}, base, o);
+      // Joints only bend the way real ones do, in the figure's own facing-right space (y down):
+      // an elbow folds the forearm toward the front of the body (ARM_BEND), a knee folds the shin back (KNEE_BEND).
+      // Pass the bend as the last argument; the hint then only matters when the limb is almost straight.
+      const ARM_BEND = -1,
+        KNEE_BEND = 1;
+      function ik(a, b, l1, l2, hint, bend) {
+        const dx = b[0] - a[0],
+          dy = b[1] - a[1];
+        let d = Math.hypot(dx, dy);
+        const base = Math.atan2(dy, dx);
+        // Ease into full extension so a straightening limb's joint doesn't race across the last few units.
+        const L = l1 + l2,
+          soft = L * 0.96;
+        if (d > soft) {
+          d = soft + (L - soft) * (1 - Math.exp(-(d - soft) / (L - soft)));
+        }
+        d = Math.max(Math.abs(l1 - l2) + 0.01, Math.min(L - 0.001, d));
+        const c = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
+        const ang = Math.acos(c);
+        const j1 = [a[0] + l1 * Math.cos(base + ang), a[1] + l1 * Math.sin(base + ang)];
+        const j2 = [a[0] + l1 * Math.cos(base - ang), a[1] + l1 * Math.sin(base - ang)];
+        if (bend) {
+          const side = (j) => (j[0] - a[0]) * (b[1] - j[1]) - (j[1] - a[1]) * (b[0] - j[0]);
+          return Math.sign(side(j1)) === bend ? j1 : j2;
+        }
+        const d1 = Math.hypot(j1[0] - hint[0], j1[1] - hint[1]);
+        const d2 = Math.hypot(j2[0] - hint[0], j2[1] - hint[1]);
+        return d1 < d2 ? j1 : j2;
+      }
+      // A back hand resting low under the shoulder hangs from a nearly straight arm, the way a relaxed arm does.
+      // Set hang: 0 on a pose when the back hand has to work there (it blends between poses like any number).
+      function relax(sh, t, amount) {
+        const dx = t[0] - sh[0],
+          dy = t[1] - sh[1];
+        const d = Math.hypot(dx, dy);
+        const want = (UARM + FARM) * 0.96;
+        if (dy <= 0 || d < 1 || d >= want) {
+          return t;
+        }
+        const w = (amount ?? 1) * Math.min(1, Math.max(0, (dy / d - 0.8) / 0.18));
+        const k = w * w * (3 - 2 * w);
+        const nd = d + (want - d) * k;
+        return [sh[0] + (dx / d) * nd, sh[1] + (dy / d) * nd];
+      }
+      function reach(a, b, max) {
+        const dx = b[0] - a[0],
+          dy = b[1] - a[1];
+        const d = Math.hypot(dx, dy);
+        if (d <= max) {
+          return b;
+        }
+        return [a[0] + (dx / d) * max, a[1] + (dy / d) * max];
+      }
+      function breathe(p, amt) {
+        if (!amt) {
+          return p;
+        }
+        const o = Object.assign({}, p);
+        const up = (v, k) => [v[0], v[1] - amt * k];
+        o.head = up(p.head, 1);
+        o.chest = up(p.chest, 0.85);
+        o.hF = up(p.hF, 0.6);
+        o.hB = up(p.hB, 0.6);
+        return o;
+      }
+      // tag ({ limb: 'arm' | 'leg', id }) marks a limb for pnpm game:motion, which checks every tagged limb by id.
+      function strokePath(pts, w, col, tag) {
+        ctx.strokeStyle = col;
+        ctx.lineWidth = w;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i][0], pts[i][1]);
+        }
+        ctx.stroke();
+      }
+      function drawFigure(a, x, y, breath, opts) {
+        const o = opts || {};
+        const m = o.lw || 1;
+        const ink = o.ink || COL.fig || COL.ink;
+        const far = o.far || FAR;
+        const p = breathe(a.pose, breath || 0);
+        const af = Math.min(1, Math.abs(p.face));
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale((o.flip ? -1 : 1) * (o.scale || 1), o.scale || 1);
+        if (o.rot) {
+          const pv = o.pivot || [0, -8];
+          ctx.translate(pv[0], pv[1]);
+          ctx.rotate(o.rot);
+          ctx.translate(-pv[0], -pv[1]);
+        }
+        const sx = p.chest[0] - p.hip[0],
+          sy = p.chest[1] - p.hip[1];
+        const sl = Math.hypot(sx, sy) || 1;
+        const u = [sx / sl, sy / sl];
+        const n = [-u[1], u[0]];
+        const sideOff = 6.2 * (1 - af);
+        const shF = [p.chest[0] + n[0] * sideOff - u[0], p.chest[1] + n[1] * sideOff - u[1]];
+        const shB = [p.chest[0] - n[0] * sideOff - u[0], p.chest[1] - n[1] * sideOff - u[1]];
+        const key = a.id || 'me';
+        const kF = ik(p.hip, p.fF, THIGH, SHIN, p.kF, KNEE_BEND);
+        const kB = ik(p.hip, p.fB, THIGH, SHIN, p.kB, KNEE_BEND);
+        const handF = reach(shF, p.hF, UARM + FARM);
+        const handB = reach(shB, relax(shB, p.hB, p.hang), UARM + FARM);
+        const eF = ik(shF, handF, UARM, FARM, p.eF, ARM_BEND);
+        const eB = ik(shB, handB, UARM, FARM, p.eB, ARM_BEND);
+        const hr = HEAD_R;
+        const hd = [p.head[0] - p.chest[0], p.head[1] - p.chest[1]];
+        const hl = Math.hypot(hd[0], hd[1]) || 1;
+        const hu = [hd[0] / hl, hd[1] / hl];
+        const neck = 20.5 + (hr - HEAD_R) * 0.9;
+        const hc = [p.chest[0] + hu[0] * neck, p.chest[1] + hu[1] * neck];
+        const J = {
+          head: hc,
+          hr,
+          k: 1,
+          chest: p.chest,
+          hip: p.hip,
+          handF,
+          handB,
+          eF,
+          eB,
+          shF,
+          shB,
+          ax: p.ax || 0,
+          ink,
+          far,
+          m,
+          goon: !!o.goon,
+        };
+        const tag = (limb, side) => ({ limb, id: key + limb + side });
+        if (o.under) {
+          o.under(J);
+        }
+        strokePath([shB, eB, handB], ARM * m, far, tag('arm', 'B'));
+        strokePath([p.hip, kB, p.fB], LIMB * m, far, tag('leg', 'B'));
+        const neckTop = [p.chest[0] + u[0] * 0.5, p.chest[1] + u[1] * 0.5];
+        strokePath([[p.hip[0] + u[0], p.hip[1] + u[1]], neckTop], TORSO * m, ink);
+        strokePath([p.hip, kF, p.fF], LIMB * m, ink, tag('leg', 'F'));
+        oval(hc[0], hc[1], hr, hr, ink, null);
+        if (o.mid) {
+          o.mid(J);
+        }
+        strokePath([shF, eF, handF], ARM * m, ink, tag('arm', 'F'));
+        if (o.over) {
+          o.over(J);
+        }
+        ctx.restore();
+        return J;
+      }
+      // ── Sound ──────────────────────────────────────────────────────────────────
+      // Everything is synthesized. Call audio() inside the first tap/key handler (browsers block sound before that).
+      // partial() is a pitched blip, hiss() a filtered noise burst; mix a few for each sound.
+
+      let actx = null,
+        bus = null,
+        verb = null;
+      function audio() {
+        if (!actx) {
+          try {
+            actx = new (window.AudioContext || window.webkitAudioContext)();
+            const comp = actx.createDynamicsCompressor();
+            comp.threshold.value = -14;
+            comp.ratio.value = 4;
+            comp.connect(actx.destination);
+            bus = actx.createGain();
+            bus.gain.value = 0.9;
+            bus.connect(comp);
+            const len = Math.floor(actx.sampleRate * 1.1);
+            const ir = actx.createBuffer(2, len, actx.sampleRate);
+            for (let c = 0; c < 2; c++) {
+              const d = ir.getChannelData(c);
+              for (let i = 0; i < len; i++) {
+                d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2);
+              }
+            }
+            const conv = actx.createConvolver();
+            conv.buffer = ir;
+            verb = actx.createGain();
+            verb.gain.value = 0.16;
+            verb.connect(conv).connect(bus);
+          } catch (e) {
+            actx = null;
+          }
+        }
+        if (actx && actx.state === 'suspended') {
+          actx.resume();
+        }
+      }
+      function voice(wet) {
+        const g = actx.createGain();
+        g.gain.value = 0;
+        g.connect(bus);
+        if (wet) {
+          const w = actx.createGain();
+          w.gain.value = wet;
+          g.connect(w).connect(verb);
+        }
+        return g;
+      }
+      function partial(freq, f1, dur, vol, type, wet, delay) {
+        if (!actx || vol < 0.003) {
+          return;
+        }
+        const t = actx.currentTime + (delay || 0);
+        const o = actx.createOscillator();
+        const g = voice(wet);
+        o.type = type || 'sine';
+        o.frequency.setValueAtTime(freq, t);
+        if (f1 && f1 !== freq) {
+          o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        }
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g);
+        o.start(t);
+        o.stop(t + dur + 0.05);
+      }
+      function hiss(dur, vol, type, f0, f1, q, wet, attack, delay) {
+        if (!actx || vol < 0.003) {
+          return;
+        }
+        const t = actx.currentTime + (delay || 0);
+        const n = Math.max(1, Math.floor(actx.sampleRate * dur));
+        const buf = actx.createBuffer(1, n, actx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) {
+          d[i] = Math.random() * 2 - 1;
+        }
+        const src = actx.createBufferSource();
+        src.buffer = buf;
+        const f = actx.createBiquadFilter();
+        f.type = type;
+        f.Q.value = q || 0.7;
+        f.frequency.setValueAtTime(f0, t);
+        if (f1 && f1 !== f0) {
+          f.frequency.exponentialRampToValueAtTime(f1, t + dur);
+        }
+        const g = voice(wet);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + (attack || 0.004));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f).connect(g);
+        src.start(t);
+      }
+      function buzz(ms) {
+        try {
+          if (navigator.vibrate) {
+            navigator.vibrate(ms);
+          }
+        } catch (e) {
+          return;
+        }
+      }
+      // ── Test modes ─────────────────────────────────────────────────────────────
+      // ?bot plays by itself like a decent first-timer (reaction delay + aim error), so `pnpm game:check --bot` can
+      // measure how long a run lasts and grab a mid-game social image. Set window.__bot = true when it's on.
+      // Never save stats in a test mode.
+
+      const Q = new URLSearchParams(location.search);
+      const BOT = Q.has('bot');
+      const TEST = BOT || Q.has('still') || Q.has('autoplay');
+      window.__bot = BOT;
+
+      function gauss(r) {
+        return (r() + r() + r() - 1.5) / 1.5;
+      }
+
+      const $ = (id) => document.getElementById(id);
+      window.__freeze = Q.has('still');
+
+      const store = {
+        get(k, d) {
+          try {
+            const v = localStorage.getItem(SLUG + '.' + k);
+            return v === null ? d : JSON.parse(v);
+          } catch (e) {
+            return d;
+          }
+        },
+        set(k, v) {
+          if (TEST) {
+            return;
+          }
+          try {
+            localStorage.setItem(SLUG + '.' + k, JSON.stringify(v));
+          } catch (e) {
+            return;
+          }
+        },
+      };
+
+      // Ink and embroidery
+      const INK = '#191a1d',
+        WHITE = '#fff',
+        GOLD = '#fcd34d',
+        BUTTER = '#fde68a',
+        AMBER = '#ab520c',
+        STEEL = '#d6dce2';
+      const { PI, sin, cos, max, min, abs, floor, round } = Math,
+        TAU = 2 * PI;
+      function push(x = 0, y = 0, a = 0, k = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        if (a) ctx.rotate(a);
+        if (k !== 1) ctx.scale(k, k);
+      }
+      function pop() {
+        ctx.restore();
+      }
+      function finish(fill, stroke, width) {
+        if (fill) {
+          ctx.fillStyle = fill;
+          ctx.fill();
+        }
+        if (stroke) {
+          ctx.strokeStyle = stroke;
+          ctx.lineWidth = width;
+          ctx.stroke();
+        }
+      }
+      function oval(x, y, w, h, c, s = INK, lw = 2) {
+        ctx.beginPath();
+        ctx.ellipse(x, y, w, h, 0, 0, TAU);
+        finish(c, s, lw);
+      }
+      function box(x, y, w, h, r, c, s = INK, lw = 2) {
+        ctx.beginPath();
+        ctx.roundRect(x, y, w, h, r);
+        finish(c, s, lw);
+      }
+      function path(points, stroke = INK, lw = 2, fill = null) {
+        ctx.beginPath();
+        ctx.moveTo(points[0], points[1]);
+        for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
+        if (fill) ctx.closePath();
+        finish(fill, stroke, lw);
+      }
+      function label(txt, x, y, size, color = INK, weight = 0, align = 'center') {
+        ctx.font = size + 'px "Balsamiq Sans",sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = align;
+        if (weight) {
+          ctx.lineWidth = weight;
+          ctx.strokeStyle = color;
+          ctx.strokeText(txt, x, y);
+        }
+        ctx.fillStyle = color;
+        ctx.fillText(txt, x, y);
+      }
+      function sparkle(x, y, r, color = BUTTER) {
+        path(
+          [
+            x - r,
+            y,
+            x - r * 0.24,
+            y - r * 0.23,
+            x,
+            y - r * 1.32,
+            x + r * 0.23,
+            y - r * 0.23,
+            x + r,
+            y,
+            x + r * 0.23,
+            y + r * 0.23,
+            x,
+            y + r * 1.32,
+            x - r * 0.24,
+            y + r * 0.23,
+          ],
+          INK,
+          1.7,
+          color,
+        );
+      }
+      function onCanvas(canvas, draw) {
+        const old = ctx;
+        ctx = canvas.getContext('2d');
+        ctx.save();
+        try {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          ctx.lineCap = ctx.lineJoin = 'round';
+          draw();
+        } finally {
+          ctx.restore();
+          ctx = old;
+        }
+      }
+      function cord(p, c, w = 6) {
+        ctx.strokeStyle = INK;
+        ctx.lineWidth = w + 2.9;
+        ctx.stroke(p);
+        ctx.strokeStyle = c;
+        ctx.lineWidth = w;
+        ctx.stroke(p);
+        ctx.save();
+        ctx.setLineDash([3, 7]);
+        ctx.lineWidth = 1.45;
+        ctx.strokeStyle = '#ffffffa8';
+        ctx.stroke(p);
+        ctx.restore();
+      }
+      // Weight shifts onto the front foot as the point pitches into the fabric.
+      // Feet stay planted on the needle while the arms counterbalance the rider.
+      function pilot(t, bend = 0, poseId = 'rider') {
+        const rock = sin(t * 4.6),
+          spring = cos(t * 5.1),
+          duck = bend * 8;
+        const x = 4 + rock * 1.6 + duck * 0.52,
+          y = -87 + spring * 1.2 + duck;
+        const rider = {
+          id: poseId,
+          pose: mk({
+            hip: [-9, -57 + spring + duck * 0.68],
+            chest: [x, y],
+            head: [x + 9, y - 22],
+            hF: [x + 38, y + 8 + rock * 5 + duck * 0.46],
+            hB: [x - 36, y + 19 - rock * 4 + duck * 0.22],
+            fF: [23, -6],
+            fB: [-38, -9],
+            hang: 0,
+          }),
+        };
+        drawFigure(rider, 0, 0, 0, {
+          lw: 1.13,
+          far: '#818181',
+          under: (J) => {
+            // Waves move from the knot to the loose end, with less motion near the neck.
+            push(x, y - 2);
+            const edge = (i, offset) => {
+              const u = i / 19;
+              return [-56 * u, offset - 9 * u + u * 5 * sin(9 * u - 10 * t) + u * 1.4 * sin(16 * u - 13 * t)];
+            };
+            const cloth = [];
+            for (let i = 0; i <= 19; i++) cloth.push(...edge(i, -4));
+            for (let i = 19; i >= 0; i--) cloth.push(...edge(i, 4));
+            path(cloth, INK, 1.9, GOLD);
+            for (const i of [16, 17.5]) path([...edge(i, -2.8), ...edge(i, 2.8)], WHITE, 1.9);
+            pop();
+          },
+          over: (J) => {
+            push(x + 1, y - 2, 0.31);
+            box(-8, -3.8, 17, 7.6, 3.6, GOLD, INK, 1.95);
+            pop();
+          },
+        });
+      }
+      function needle(t, thread, duck = 0, id, fold = 1) {
+        if (fold > 0.05) {
+          push(0, -6);
+          ctx.scale(fold, fold);
+          ctx.translate(0, 6);
+          pilot(t, duck, id);
+          pop();
+        }
+        // Silver needle, open eye and a loop of the actual thread.
+        ctx.beginPath();
+        ctx.moveTo(-66, -10);
+        ctx.quadraticCurveTo(19, -9, 96, 0);
+        ctx.quadraticCurveTo(12, 10, -66, 10);
+        ctx.bezierCurveTo(-84, 9, -84, -9, -66, -10);
+        finish(STEEL, INK, 2.4);
+        path([-49, -6, -6, -5, 51, -1], WHITE, 3);
+        path([-29, 5, 48, 1], '#a5b0ba', 1.7);
+        oval(-59, 0, 13, 4.7, WHITE, INK, 2);
+        const tail = new Path2D();
+        tail.moveTo(-86, 0);
+        tail.quadraticCurveTo(-74, 7, -61, 0);
+        cord(tail, thread, 5);
+      }
+      function buttonArt(lacquer = '#f39380', t = 0) {
+        oval(0, 0, 45, 43, '#cd7369', INK, 2.4);
+        oval(-4, -6, 45, 43, lacquer, INK, 2.4);
+        oval(-4, -6, 34, 32, '#ffffff38', INK, 1.8);
+        ctx.beginPath();
+        ctx.ellipse(-4, -6, 39, 37, 0, 3.72, 4.78);
+        finish(null, '#ffffffb3', 3.4);
+        push(-4, -6, t);
+        for (const x of [-1, 1]) for (const y of [-1, 1]) oval(x * 11, y * 11, 5.4, 5.2, INK);
+        for (const s of [-1, 1]) {
+          path([-11, -11 * s, 11, 11 * s], INK, 7);
+          path([-11, -11 * s, 11, 11 * s], WHITE, 3.4);
+        }
+        pop();
+      }
+      function pinArt(t) {
+        push(0, 2, sin(t * 2) * 0.035);
+        box(-26, -26, 52, 53, 8, '#faad9c');
+        path([-16, -9, 15, -9, -11, 12, 14, 12], WHITE, 3.4);
+        path([0, 40, -12, -61], INK, 8);
+        path([0, 40, -12, -61], STEEL, 3.4);
+        oval(-13, -68, 15, 15, '#f4877c', INK, 2.5);
+        oval(-18, -73, 4, 3, WHITE, null);
+        pop();
+      }
+      function thimbleArt() {
+        ctx.beginPath();
+        ctx.moveTo(-36, 25);
+        ctx.lineTo(-27, -29);
+        ctx.bezierCurveTo(-26, -51, 26, -51, 27, -29);
+        ctx.lineTo(36, 25);
+        ctx.closePath();
+        finish('#cbd2d8', INK, 2.6);
+        for (let i = 0; i < 3; i++)
+          for (let j = -2; j <= 2; j++) oval(j * 10, -25 + i * 13 + j * j, 2.6, 3.1, '#889199', null);
+        path([-24, -12, -27, 14], WHITE, 4);
+        box(-39, 13, 78, 17, 7, '#ffa68c', INK, 2.5);
+        path([-35, 21, 35, 21], INK, 1.2);
+      }
+      function holeArt() {
+        for (let i = 0; i < 28; i++) {
+          const a = (i * TAU) / 28,
+            r = 50 + sin(i * 37) * 5;
+          path([37 * cos(a), 35 * sin(a), r * cos(a), r * sin(a)], INK, 1.6);
+        }
+        oval(0, 0, 41, 39, '#f6a194', INK, 2.5);
+        oval(0, 0, 34, 32, INK);
+        for (let x of [-1, 1]) {
+          oval(x * 11, -5, 10, 13, WHITE, null);
+          oval(x * 11 - 4, -5, 4, 5, INK, null);
+        }
+        path([-9, 15, -4, 12, 3, 16, 8, 13], WHITE, 2);
+      }
+      function coverArt(c, style) {
+        onCanvas(c, () => {
+          push(c.width / 2, c.height / 2, 0, c.width / 370);
+          push(22, 50, -0.055, 1.03);
+          const p = new Path2D();
+          p.moveTo(-156, -2);
+          p.bezierCurveTo(-115, 10, -91, -57, -124, -50);
+          p.bezierCurveTo(-155, -44, -126, 4, -85, 0);
+          cord(p, style.thread, 5);
+          needle(clock, style.thread, 0, 'cover');
+          pop();
+          path([-65, -17, -39, -17], INK, 2.1);
+          path([-57, -27, -21, -27], INK, 2.1);
+          sparkle(144, 1, 8);
+          sparkle(-112, -9, 6);
+          sparkle(130, -16, 4, WHITE);
+          pop();
+        });
+      }
+
+      // Each motif is sewn from the bottom up. A completed patch doubles as a colour swatch.
+      const kits = [
+        [
+          'Cotton',
+          '#bfdfd5',
+          '#f77767',
+          0,
+          [
+            '.kkkkkkk.',
+            '..ooooo..',
+            '..#####..',
+            '..##o##..',
+            '..#o###..',
+            '..o####..',
+            '..#####..',
+            '..ooooo..',
+            '.kkkkkkk.',
+          ],
+        ],
+        [
+          'Heart',
+          '#f8d4d6',
+          '#df4c68',
+          10,
+          [
+            '.###...###.',
+            '#####.#####',
+            '##o########',
+            '#o#########',
+            '###########',
+            '.#########.',
+            '..#######..',
+            '...#####...',
+            '....###....',
+            '.....#.....',
+          ],
+        ],
+        [
+          'Daisy',
+          '#cdddf5',
+          '#fcb326',
+          18,
+          [
+            '....ooo....',
+            '...ooooo...',
+            '.oo.ooo.oo.',
+            'oooo###oooo',
+            'ooo#####ooo',
+            '.oo.###.oo.',
+            '..ooogooo..',
+            '..ooogooo..',
+            '.....g..gg.',
+            '..gg.g.gg..',
+            '...gggg....',
+            '.....g.....',
+          ],
+        ],
+        [
+          'Goldfish',
+          '#b6e6e8',
+          '#f58539',
+          26,
+          [
+            '.....###....',
+            '....####....',
+            '#..######...',
+            '##.#######..',
+            '########o##.',
+            '########k##.',
+            '###########.',
+            '##.#ooooo#..',
+            '#...#####...',
+            '.....##.....',
+          ],
+        ],
+        [
+          'Cherry',
+          '#fae1b6',
+          '#db4446',
+          36,
+          [
+            '.....ggggg.',
+            '....gggg...',
+            '....gg.....',
+            '...g..g....',
+            '...g...g...',
+            '.####..g...',
+            '##o###.###.',
+            '#o#######o#',
+            '######o####',
+            '.####.#####',
+            '.......###.',
+          ],
+        ],
+        [
+          'Butterfly',
+          '#e1d5ee',
+          '#9062dd',
+          50,
+          [
+            '...k...k...',
+            '##..k.k..##',
+            '###..k..###',
+            '#yy#kkk#yy#',
+            '#yy##k##yy#',
+            '.####k####.',
+            '..###k###..',
+            '.##y#k#y##.',
+            '.####k####.',
+            '..##...##..',
+          ],
+        ],
+        [
+          'Cactus',
+          '#fde1cd',
+          '#35a385',
+          65,
+          [
+            '.....p.....',
+            '....ppp....',
+            '....###....',
+            '.#..#g#....',
+            '###.#g#..#.',
+            '###.#g#.###',
+            '.####g#.###',
+            '....#g####.',
+            '....###....',
+            '..yyyyyyy..',
+            '...yyyyy...',
+            '...yyyyy...',
+          ],
+        ],
+        [
+          'Moon',
+          '#bfc9e9',
+          '#ffb636',
+          85,
+          [
+            '....####....',
+            '..####...y..',
+            '.####...yyy.',
+            '.###.....y..',
+            '###.........',
+            '###.........',
+            '####.....y..',
+            '.####.......',
+            '.######...##',
+            '..#########.',
+            '....#####...',
+          ],
+        ],
+        [
+          'Rainbow',
+          '#c4e6d1',
+          '#ee6881',
+          110,
+          [
+            '....pppp....',
+            '..pppppppp..',
+            '.ppyyyyyypp.',
+            '.pyyggggyyp.',
+            'ppygbbbbgypp',
+            'pyggb..bggyp',
+            'pygb....bgyp',
+            'pygb....bgyp',
+            '.oo......oo.',
+            'oooo....oooo',
+            'oooo....oooo',
+          ],
+        ],
+      ].map(([name, cloth, thread, need, rows], index) => {
+        const stitches = [];
+        for (let y = rows.length - 1; y >= 0; y--) {
+          const row = Array.from(rows[y], (c, x) => ({ x, y, c })).filter((p) => p.c !== '.');
+          stitches.push(...(y % 2 ? row.reverse() : row));
+        }
+        return {
+          name,
+          cloth,
+          thread,
+          need,
+          stitches,
+          index,
+          width: max(...rows.map((r) => r.length)),
+          height: rows.length,
+        };
+      });
+      const life = Object.assign(
+        { best: 0, games: 0, stitches: 0, style: 0, quiet: false, learned: false },
+        TEST ? {} : store.get('life', {}),
+      );
+      function save() {
+        store.set('life', life);
+      }
+      function style() {
+        return kits[life.style] || kits[0];
+      }
+      function nextKit() {
+        return kits.find((k) => k.need > life.stitches);
+      }
+      function fillAmount(k) {
+        if (k.need <= life.stitches) return 1;
+        const start = kits[k.index - 1].need;
+        return max(0, (life.stitches - start) / (k.need - start));
+      }
+      function patchArt(k, amount = 1) {
+        const colors = {
+          '#': k.thread,
+          y: '#ffbc30',
+          p: '#e66479',
+          o: '#fff',
+          g: '#489a77',
+          b: '#6098d2',
+          k: '#30333a',
+        };
+        oval(0, 0, 59, 59, k.cloth, INK, 2.5);
+        ctx.setLineDash([4, 5]);
+        oval(0, 0, 53, 53, null, '#30354099', 1.8);
+        ctx.setLineDash([]);
+        const s = 86 / max(k.width, k.height);
+        for (const [i, { x, y, c }] of k.stitches.entries()) {
+          const a = (x - (k.width - 1) / 2) * s,
+            b = (y - (k.height - 1) / 2) * s,
+            r = s * 0.35;
+          const filled = i < round(k.stitches.length * amount);
+          for (const u of [-1, 1]) {
+            const segment = [a - r, b - r * u, a + r, b + r * u];
+            if (filled) path(segment, '#272429aa', s * 0.65);
+            path(segment, filled ? colors[c] : '#ffffffbd', s * (filled ? 0.46 : 0.27));
+          }
+        }
+      }
+      function swatch(canvas, k, amount = 1) {
+        onCanvas(canvas, () => {
+          push(canvas.width / 2, canvas.height / 2, 0, canvas.width / 128);
+          patchArt(k, amount);
+          pop();
+        });
+      }
+      function patchStatus() {
+        const k = nextKit() || style();
+        $('progressTitle').textContent = nextKit() ? k.name + ' patch' : 'All patches sewn';
+        $('progressCount').textContent = nextKit()
+          ? life.stitches + ' / ' + k.need + ' stitches'
+          : life.stitches + ' stitches';
+        swatch($('nextPatch'), k, fillAmount(k));
+      }
+      function collection() {
+        $('selection').textContent = style().name + ' fabric selected';
+        $('grid').replaceChildren();
+        for (const k of kits) {
+          const open = k.need <= life.stitches;
+          const btn = document.createElement('button');
+          btn.disabled = !open;
+          btn.setAttribute('aria-pressed', String(life.style === k.index));
+          const img = document.createElement('canvas');
+          img.width = img.height = 200;
+          swatch(img, k, open ? 1 : k === nextKit() ? fillAmount(k) : 0.7);
+          if (!open && k !== nextKit()) img.style.opacity = 0.35;
+          const desc = document.createElement('small');
+          desc.textContent = open ? (life.style === k.index ? 'Wearing' : 'Wear') : k.need - life.stitches + ' to go';
+          btn.append(img, k.name, desc);
+          btn.onclick = () => {
+            life.style = k.index;
+            save();
+            collection();
+            tone(680, 970);
+            $('grid').children[k.index].focus();
+          };
+          $('grid').append(btn);
+        }
+      }
+
+      // Forward distance is the simulation clock for obstacles, the timing rings and the sewn trace.
+      // Positive side is below the fabric (right of the fabric in portrait).
+      const HIT = 65,
+        EYE = 49;
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      let mode = 'startCard',
+        returnTo = 'startCard',
+        game,
+        clock = 0,
+        cw,
+        ch,
+        dpr,
+        portrait,
+        cam,
+        toastTimeout;
+      function tone(from, to = from, vol = 0.075, delay = 0, len = 0.15) {
+        if (!life.quiet) partial(from, to, len, vol, 'sine', 0.1, delay);
+      }
+      function pluck(n) {
+        const notes = [392, 494, 587, 660, 784, 988, 1175, 1319];
+        const v = notes[(n - 1) % notes.length];
+        tone(v, v, 0.1, 0, 0.26);
+        tone(v * 2, v * 2, 0.021, 0.01, 0.21);
+      }
+      function soundToggle() {
+        if (bus) bus.gain.value = life.quiet ? 0 : 0.9;
+        $('waves').setAttribute('d', life.quiet ? 'M16 9l6 6m0-6l-6 6' : 'M16 8q4 4 0 8 M19 5q7 7 0 14');
+        $('sound').setAttribute('aria-label', life.quiet ? 'Turn sound on' : 'Mute');
+      }
+      function newRun(seed) {
+        const g = {
+          x: 0,
+          side: -1,
+          pose: -1,
+          from: -1,
+          flip: 1,
+          age: 0,
+          passed: 0,
+          points: 0,
+          lives: 3,
+          combo: 0,
+          longest: 0,
+          perfects: 0,
+          plan: [],
+          cursor: 0,
+          count: 0,
+          previous: 1,
+          random: mulberry(seed),
+          botRng: mulberry(seed + 345),
+          taps: [],
+          record: [],
+          particles: [],
+          words: [],
+          freeze: 0,
+          hurt: 0,
+          death: 0,
+          message: '',
+          messageTime: 0,
+          intro: !life.learned && !BOT,
+          waiting: false,
+          slow: 0,
+          unlocks: [],
+          kit: style(),
+        };
+        extend(g);
+        return g;
+      }
+      function speedAt(n) {
+        return 218 + 222 * (1 - Math.exp(-n / 29)) + min(n, 150) * 0.38;
+      }
+      function extend(g) {
+        while (g.cursor < g.x + 2000) {
+          const n = g.count++,
+            r = g.random,
+            burst = n > 5 && n % 12 >= 9;
+          const same = n >= 3 && !burst && g.repeat !== true && r() < 0.3;
+          const side = same ? g.previous : -g.previous;
+          g.repeat = same;
+          g.previous = side;
+          const span = n === 0 ? 554 : n < 3 ? 461 : burst ? 324 : 382 + r() * 98 - min(40, n * 0.7);
+          g.cursor += span;
+          const gate = same ? null : g.cursor - min(194, span * 0.49);
+          const kind = n < 2 ? 0 : n === 2 ? 1 : floor(r() * min(4, 2 + floor(n / 4)));
+          // Simulated response error is fixed at spawn so refresh rate does not affect bot play.
+          const delay = gauss(g.botRng) * 0.22 + (n < 6 ? 0 : g.botRng() < min(0.49, (n - 5) * 0.026) ? 0.34 : 0.015);
+          g.plan.push({ x: g.cursor, side, gate, kind, angle: (r() - 0.5) * 0.75, delay, burst });
+        }
+      }
+      function say(txt) {
+        game.message = txt;
+        game.messageTime = 1.8;
+        $('banner').textContent = txt;
+        $('banner').hidden = false;
+      }
+      function popText(txt, hot = false) {
+        game.words.push({ txt, hot, t: 0 });
+      }
+      function sparks(x, y, c, n = 10) {
+        if (reduced.matches) return;
+        for (let i = 0; i < n; i++) {
+          const a = (TAU * i) / n,
+            r = 80 + Math.random() * 102;
+          game.particles.push({ x, y, vx: cos(a) * r, vy: sin(a) * r, t: 0, c: i % 3 ? c : WHITE });
+        }
+      }
+      function flipSide() {
+        const g = game;
+        if (mode !== 'play' || g.death || g.freeze > 0 || g.flip < 0.38) return;
+        if (g.intro) {
+          g.intro = g.waiting = false;
+          life.learned = true;
+          save();
+        }
+        $('hint').hidden = true;
+        g.side = -g.side;
+        g.from = g.pose;
+        g.flip = 0;
+        const obstacle = g.plan.find((o) => !o.judged);
+        const good =
+          obstacle &&
+          obstacle.gate !== null &&
+          !obstacle.used &&
+          abs(obstacle.gate - g.x) <= EYE &&
+          obstacle.side !== g.side;
+        // The ring celebrates the timing immediately. Points count only once the obstacle is safe.
+        if (good) {
+          obstacle.used = true;
+          obstacle.bonus = true;
+          pluck(g.combo + 1);
+          sparks(0, 0, GOLD);
+          popText(g.combo ? 'Perfect ×' + min(5, g.combo + 2) : 'Perfect!', true);
+        } else {
+          if (obstacle) obstacle.bonus = false;
+          g.combo = 0;
+          tone(g.side === 1 ? 430 : 270, g.side === 1 ? 190 : 510, 0.055, 0, 0.108);
+        }
+        g.taps.push({ x: g.x, side: g.side, good: !!good });
+        if (!life.quiet) hiss(0.093, 0.034, 'bandpass', 2500, 670, 0.67, 0);
+        hud();
+      }
+      function judge(o, hit) {
+        const g = game;
+        o.judged = true;
+        o.hit = hit;
+        if (hit) {
+          g.combo = 0;
+          g.lives--;
+          g.hurt = 0.66;
+          g.freeze = 0.135;
+          g.slow = 0.95;
+          tone(198, 55, 0.14, 0, 0.31);
+          tone(135, 86, 0.075, 0.083, 0.23);
+          if (!life.quiet) hiss(0.23, 0.12, 'lowpass', 2450, 250, 0.84, 0);
+          sparks(o.x - g.x, 94 * o.side, '#f88470', 18);
+          if (g.lives === 0) g.death = 0.72;
+          else popText('Ouch!');
+          buzz(22);
+        } else {
+          g.passed++;
+          if (o.bonus) {
+            g.perfects++;
+            g.combo++;
+            g.longest = max(g.longest, g.combo);
+            if (g.combo % 5 === 0 && g.lives < 3) {
+              g.lives++;
+              say('Heart mended!');
+              tone(784, 988, 0.09, 0.08, 0.25);
+            }
+          } else {
+            if (o.gate !== null) g.combo = 0;
+            tone(385, 505, 0.035, 0, 0.075);
+          }
+          const earn = o.bonus ? min(g.combo + 1, 5) : 1;
+          g.points += earn;
+          if (o.bonus) sparks(0, 0, GOLD, 5);
+          const next = nextKit();
+          life.stitches++;
+          if (next && life.stitches === next.need) {
+            g.unlocks.push(next.name);
+            say(next.name + ' patch complete!');
+            [523, 659, 784, 1046].forEach((v, i) => tone(v, v, 0.07, 0.075 * i, 0.27));
+          } else if (g.passed % 12 === 0) say(g.passed + ' cleared!');
+          save();
+          patchStatus();
+          $('score').classList.remove('bump');
+          void $('score').offsetWidth;
+          $('score').classList.add('bump');
+        }
+        g.record.push({ x: o.x, side: o.side, bonus: o.bonus && !hit, hit });
+        hud();
+      }
+      function advance(dt) {
+        const g = game;
+        for (const p of g.particles) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += dt * 260;
+          p.t += dt;
+        }
+        for (const p of g.words) p.t += dt;
+        g.particles = g.particles.filter((p) => p.t < 0.42);
+        g.words = g.words.filter((p) => p.t < 0.61);
+        if (g.messageTime > 0 && (g.messageTime -= dt) <= 0) $('banner').hidden = true;
+        if (g.freeze > 0) {
+          g.freeze = max(0, g.freeze - dt);
+          return;
+        }
+        g.hurt = max(0, g.hurt - dt);
+        if (g.death) {
+          g.death = max(0, g.death - dt);
+          if (!g.death) finishRun();
+          return;
+        }
+        if (g.waiting) return;
+        const v = speedAt(g.passed) * (1 - g.slow * 0.42);
+        g.slow = max(0, g.slow - dt);
+        g.x += v * dt;
+        g.age += dt;
+        g.flip = min(1, g.flip + dt / 0.166);
+        g.pose = lerp(g.from, g.side, EASE.soft(g.flip));
+        if (g.intro && g.x >= g.plan[0].gate) {
+          g.x = g.plan[0].gate;
+          g.waiting = true;
+          $('tip').innerHTML = '<strong>Tap now</strong> to switch sides';
+          return;
+        }
+        extend(g);
+        if (g.plan[0].x < g.x - 1500) g.plan.shift();
+        const o = g.plan.find((a) => !a.judged);
+        if (BOT && !o.acted && o.side === g.side && g.x >= (o.gate ?? o.x - 172) + o.delay * v) {
+          o.acted = true;
+          flipSide();
+        }
+        const dx = o.x - g.x;
+        if (abs(dx) <= HIT && o.side === g.side) judge(o, true);
+        else if (dx < -HIT) judge(o, false);
+      }
+
+      // In portrait the cloth feeds downwards. The same reaction time and collision
+      // distances apply in both orientations.
+      function fitView() {
+        cw = innerWidth;
+        ch = innerHeight;
+        dpr = min(2.5, devicePixelRatio || 1);
+        cv.width = round(cw * dpr);
+        cv.height = round(ch * dpr);
+        portrait = ch > cw * 1.16;
+        const across = portrait ? cw : ch,
+          along = portrait ? ch : cw;
+        const s = min(across / (portrait ? 512 : 606), along / 1050, 1.8);
+        const back = along * (portrait ? 0.256 : 0.29);
+        cam = {
+          s,
+          x: portrait ? cw / 2 : back,
+          y: portrait ? ch - back : ch * 0.54,
+          back: back / s,
+          front: (along - back) / s,
+        };
+      }
+      function wave(x) {
+        return reduced.matches ? 0 : sin(x * 0.006) * 11 + sin(x * 0.013 + 0.6) * 3;
+      }
+      function slope(x) {
+        return reduced.matches ? 0 : cos(x * 0.006) * 0.066 + cos(x * 0.013 + 0.6) * 0.039;
+      }
+      function fabric(g) {
+        const left = floor((g.x - cam.back - 60) / 20) * 20,
+          right = g.x + cam.front + 80;
+        function edge(y) {
+          const points = [];
+          for (let x = left; x < right; x += 10) points.push(x - g.x, wave(x) + y);
+          return points;
+        }
+        function strip(top, bottom, c, stroke, width) {
+          const p = edge(top),
+            q = edge(bottom);
+          for (let i = q.length - 2; i >= 0; i -= 2) p.push(q[i], q[i + 1]);
+          path(p, stroke, width, c);
+        }
+        strip(-44, 59, '#2e232317', null);
+        strip(-49, 52, g.kit.cloth, INK, 2.6);
+        strip(38, 52, '#1d364419', null);
+        // Woven checks, both hems and tiny slubs.
+        for (let x = left; x < right; x += 20) {
+          const u = x - g.x,
+            y = wave(x),
+            z = wave(x + 7);
+          path([u, y - 47, u + 7, z - 47, u + 7, z + 49, u, y + 49], null, 0, '#ffffff25');
+        }
+        for (let y = -37; y <= 39; y += 19) path(edge(y), '#ffffff37', 7);
+        for (let s of [-1, 1]) {
+          path(edge(s * 43), s === 1 ? '#40586155' : '#fff8', 1.6);
+          ctx.setLineDash([8, 8]);
+          ctx.lineDashOffset = left % 16;
+          path(edge(s * 34), '#2430319c', 1.55);
+          ctx.setLineDash([]);
+        }
+        for (let x = left; x < right; x += 40) {
+          const y = wave(x) + sin(x * 89) * 24;
+          path([x - g.x, y, x - g.x + 6, y + 2], '#3332', 1);
+        }
+      }
+      function stitchTrail(g) {
+        // Thread settles into a repeating scallop between actual punctures.
+        const p = new Path2D(),
+          dots = [];
+        const ride = seat(g);
+        const end = -85 * ride.scale * cos(ride.rot),
+          eye = ride.y - 85 * ride.scale * sin(ride.rot);
+        let side = -1;
+        let i = g.taps.length - 1;
+        while (i >= 0 && g.taps[i].x > g.x - cam.back - 220) i--;
+        let start = i < 0 ? g.x - cam.back - 70 : g.taps[i].x - 52;
+        if (i >= 0) side = g.taps[i].side;
+        const y = (x, side) => wave(x) + side * 22;
+        p.moveTo(start - g.x, y(start, side));
+        function segment(x, u, final) {
+          const a = start - g.x,
+            b = x - g.x,
+            span = b - a;
+          if (final) {
+            const mid = a + span * 0.61;
+            const lift = clamp(span / 86, 0, 1);
+            p.bezierCurveTo(
+              mid,
+              wave(start) + u * 66 * lift,
+              b - min(43, max(3, span * 0.4)),
+              eye - ride.rot * 20,
+              b,
+              eye,
+            );
+          } else if (span > 0) {
+            const n = max(1, round(span / 112)),
+              dx = span / n;
+            for (let j = 0; j < n; j++) {
+              const xa = a + j * dx,
+                xb = xa + dx,
+                ya = wave(xa + g.x),
+                yb = wave(xb + g.x);
+              p.bezierCurveTo(
+                xa + dx * 0.27,
+                ya + u * 40,
+                xb - dx * 0.27,
+                yb + u * 40,
+                xb,
+                yb + (j === n - 1 ? 0 : u * 8),
+              );
+            }
+          }
+        }
+        for (i++; i < g.taps.length; i++) {
+          // The eye is behind the point. Anchor the thread when the eye passes
+          // through the fabric, keeping the same offset at any speed.
+          const t = g.taps[i];
+          if (i === g.taps.length - 1 && g.flip < 0.6) break;
+          const x = t.x - 52;
+          segment(x, side, false);
+          start = x;
+          side = t.side;
+          dots.push({ x, good: t.good });
+        }
+        segment(g.x + end, side, true);
+        cord(p, g.kit.thread, 6.5);
+        for (const t of dots) {
+          oval(t.x - g.x, wave(t.x), 7.5, 6, t.good ? GOLD : '#525c60', INK, 1.6);
+          if (t.good) sparkle(t.x - g.x, wave(t.x), 6, WHITE);
+        }
+      }
+      function ring(o, g) {
+        const x = o.gate - g.x;
+        if (o.gate === null || (o.side !== g.side && x < 120) || x < -EYE || x > cam.front + 60 || o.used || o.judged)
+          return;
+        const active = abs(x) <= EYE;
+        push(x, wave(o.gate), slope(o.gate));
+        if (active) {
+          const a = reduced.matches ? 0 : sin(clock * 11) * 2.2;
+          oval(0, 0, 30 + a, 30 + a, '#fff3ab88', WHITE, 3.2);
+          for (let k = 0; k < 4; k++) {
+            ctx.rotate(PI / 2);
+            path([30 + a, 0, 37 + a, 0], INK, 2);
+          }
+        }
+        oval(0, 3, 23, 22, '#db922d', INK, 2);
+        oval(0, 0, 23, 22, GOLD, INK, 2.5);
+        oval(0, 0, 12, 11, active ? WHITE : '#8f6234', INK, 2);
+        ctx.beginPath();
+        ctx.arc(0, 0, 18, PI * 1.09, PI * 1.6);
+        finish(null, WHITE, 3.1);
+        if (active) sparkle(0, 0, 6, BUTTER);
+        pop();
+      }
+      function hazard(o, g) {
+        const x = o.x - g.x;
+        if (x < -cam.back - 110 || x > cam.front + 110) return;
+        push(x, wave(o.x), slope(o.x));
+        if (o.hit) {
+          ctx.globalAlpha = 0.32;
+          ctx.rotate(0.18);
+        }
+        const s = o.side;
+        if (s === 1) ctx.scale(1, -1);
+        oval(3, -51, 43, 7, '#21212620', null);
+        // A little sewn base shows which face the obstruction belongs to.
+        for (const d of [-1, 1]) {
+          path([d * 25, -38, d * 20, -61], INK, 6);
+          path([d * 25, -38, d * 20, -61], WHITE, 2.8);
+        }
+        push(0, -91);
+        if (o.kind === 0) buttonArt('#fa9c87', o.angle);
+        else if (o.kind === 1) {
+          ctx.translate(0, 10);
+          pinArt(clock);
+        } else if (o.kind === 2) {
+          ctx.translate(0, 9);
+          thimbleArt();
+        } else holeArt();
+        pop();
+        pop();
+      }
+      function seat(g) {
+        const t = g.flip;
+        const turn = sin(PI * t),
+          bounce = reduced.matches ? 0 : sin(clock * 5) * 1.65;
+        const rot = slope(g.x) + turn * g.side * 0.63;
+        const scale = 0.831;
+        return {
+          rot: rot + (reduced.matches ? 0 : 0.35 * g.side * sin(g.hurt * 18) * g.hurt),
+          scale,
+          turn,
+          y: wave(g.x) + g.pose * (99 + bounce),
+        };
+      }
+      function drawRider(g) {
+        const { rot, scale, turn, y } = seat(g);
+        push(0, y, rot, scale);
+        if (g.pose > 0) ctx.scale(1, -1);
+        if (g.hurt > 0 && sin(30 * g.hurt) > 0) ctx.globalAlpha = 0.74;
+        // Tuck behind the eye on the way through. The needle stays rigid.
+        const fold = EASE.soft(clamp(abs(g.pose) * 1.5, 0, 1));
+        needle(reduced.matches ? 0 : clock, g.kit.thread, turn, 'rider', fold);
+        if (!reduced.matches && turn < 0.3) {
+          const breeze = 5 * sin(clock * 18);
+          path([-102, -32, -75 + breeze, -32], INK, 2);
+          path([-85, -45, -67 + breeze, -45], INK, 1.8);
+        }
+        pop();
+      }
+      function alignMark(g) {
+        const active = g.plan.some((o) => o.gate !== null && o.side === g.side && abs(o.gate - g.x) <= EYE && !o.used);
+        const y = wave(g.x);
+        push(0, y);
+        for (const d of [-1, 1]) {
+          path([-8, d * 60, 0, d * 49, 8, d * 60], INK, 2, active ? GOLD : WHITE);
+        }
+        if (!active) {
+          ctx.setLineDash([4, 6]);
+          path([0, -32, 0, 32], '#14223077', 2);
+          ctx.setLineDash([]);
+        }
+        pop();
+      }
+      function render() {
+        const g = game;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, cw, ch);
+        ctx.lineCap = ctx.lineJoin = 'round';
+        const shake = reduced.matches ? 0 : g.hurt * g.hurt * 10;
+        push(cam.x + shake * sin(clock * 123), cam.y + shake * sin(clock * 91), portrait ? -PI / 2 : 0, cam.s);
+        fabric(g);
+        stitchTrail(g);
+        for (const o of g.plan) {
+          ring(o, g);
+          hazard(o, g);
+        }
+        if (g.flip > 0.86) alignMark(g);
+        drawRider(g);
+        for (const b of g.particles) {
+          push(b.x, b.y, b.t * 10, 1 - b.t / 0.42);
+          box(-5, -3, 10, 6, 2, b.c, INK, 1.3);
+          pop();
+        }
+        pop();
+        for (const w of g.words) {
+          const y = portrait ? cam.y - 129 * cam.s : cam.y - 238 * cam.s;
+          push(cam.x, y - w.t * 58, 0, min(1.28, max(0.85, cam.s)) * (1 + 0.08 * sin(min(w.t * 14, PI))));
+          ctx.globalAlpha = min(1, 4 * (0.61 - w.t));
+          ctx.font = '25px "Balsamiq Sans"';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 6;
+          ctx.strokeStyle = WHITE;
+          ctx.strokeText(w.txt, 0, 0);
+          label(w.txt, 0, 0, 25, w.hot ? AMBER : INK, 0.95);
+          pop();
+        }
+      }
+
+      function cards(next) {
+        mode = next;
+        const show = mode !== 'play';
+        $('overlay').classList.toggle('on', show);
+        $('overlay').inert = !show;
+        for (const el of document.querySelectorAll('.card')) el.classList.toggle('show', el.id === mode);
+        $('tools').hidden = $('hud').hidden = show;
+        $('hint').hidden = show || !game.intro;
+        $('banner').hidden = show || game.messageTime <= 0;
+        if (show) $('overlay').scrollTop = 0;
+        if (mode === 'startCard') {
+          coverArt($('cover'), style());
+          $('startFoot').textContent = 'Best ' + life.best + '   ·   ' + life.stitches + ' stitches';
+        }
+        for (const btn of document.querySelectorAll('.patches')) {
+          btn.innerHTML =
+            '<svg viewBox="0 0 24 24"><path d="M12 1 23 12 12 23 1 12Z" stroke="#141414" stroke-width="1.8" fill="' +
+            style().cloth +
+            '"/><path d="M12 5 19 12 12 19 5 12Z" stroke="#141414" stroke-width="1.3" stroke-dasharray="2 2" fill="none"/></svg>Patch book · ' +
+            kits.filter((k) => life.stitches >= k.need).length +
+            '/' +
+            kits.length;
+        }
+      }
+      function hud() {
+        const g = game;
+        $('score').textContent = g.points;
+        $('best').textContent = max(life.best, g.points);
+        $('hearts').innerHTML = [0, 1, 2]
+          .map(
+            (i) =>
+              '<svg viewBox="0 0 24 22"><path d="M12 20Q1 12 1 7C1 1 8-1 12 5C16-1 23 1 23 7Q23 12 12 20Z" fill="' +
+              (i < g.lives ? GOLD : '#eee') +
+              '" stroke="' +
+              (i < g.lives ? INK : '#aaa') +
+              '" stroke-width="1.9"/></svg>',
+          )
+          .join('');
+        $('hearts').setAttribute('aria-label', g.lives + ' lives remaining');
+        $('chain').textContent = g.combo ? g.combo + ' perfect' : g.lives + (g.lives === 1 ? ' life' : ' lives');
+      }
+      function startGame() {
+        audio();
+        soundToggle();
+        game = newRun(floor(Math.random() * 4294967296));
+        $('tip').textContent = 'Tap to switch sides';
+        cards('play');
+        hud();
+        patchStatus();
+        render();
+        tone(330, 494);
+        tone(659, 784, 0.055, 0.085);
+      }
+      function pause() {
+        if (mode === 'play' && !game.death && !BOT) cards('pauseCard');
+      }
+      function resume() {
+        if (mode !== 'pauseCard') return;
+        audio();
+        cards('play');
+        last = performance.now();
+      }
+      function action() {
+        if (mode === 'play') flipSide();
+        else if (mode === 'pauseCard') resume();
+        else if (mode === 'startCard' || mode === 'endCard') startGame();
+      }
+      // The keepsake uses the positions of this run's actual switches. Fold long
+      // runs into several rows and carry the thread over from the previous row.
+      function sampler(g, w, h, rows) {
+        const cloth = g.kit.cloth,
+          thread = g.kit.thread;
+        const span = max(1, g.x) / rows;
+        const rh = h / rows,
+          margin = w * 0.042;
+        for (let j = 0; j < rows; j++) {
+          push(0, j * rh);
+          box(3, 4, w - 6, rh - 8, 14, cloth, INK, 3);
+          ctx.save();
+          ctx.clip();
+          for (let x = 5; x < w; x += 20) path([x, 1, x, rh], '#ffffff29', 9);
+          for (let y = 12; y < rh; y += 20) path([1, y, w, y], '#ffffff29', 9);
+          ctx.setLineDash([11, 9]);
+          for (const y of [19, rh - 19]) path([7, y, w - 7, y], '#363b4088', 2);
+          ctx.setLineDash([]);
+          const x = (u) => margin + ((u - j * span) / span) * (w - 2 * margin);
+          const y = (s) => rh * (0.5 + 0.21 * s);
+          let side = -1;
+          const p = new Path2D();
+          for (const t of g.taps) if (t.x < j * span) side = t.side;
+          let last = margin;
+          p.moveTo(last, y(side));
+          for (const t of g.taps) {
+            if (t.x < j * span || t.x >= (j + 1) * span) continue;
+            const a = x(t.x),
+              d = min((a - last) * 0.42, 42);
+            p.lineTo(a - d, y(side));
+            p.bezierCurveTo(a, y(side), a, y(t.side), a + d, y(t.side));
+            side = t.side;
+            last = a;
+          }
+          p.lineTo(w - margin, y(side));
+          cord(p, thread, min(11, rh * 0.056));
+          for (const t of g.taps)
+            if (t.good && t.x >= j * span && t.x < (j + 1) * span) sparkle(x(t.x), rh * 0.5, min(17, rh * 0.085), GOLD);
+          for (const o of g.record)
+            if (o.hit && o.x >= j * span && (o.x < (j + 1) * span || j === rows - 1)) {
+              const a = x(min(g.x, o.x));
+              for (const d of [-1, 1]) path([a - 9, rh * 0.5 - d * 9, a + 9, rh * 0.5 + d * 9], INK, 5);
+            }
+          ctx.restore();
+          pop();
+        }
+      }
+      function finishRun(quit = false) {
+        const g = game;
+        window.__lastRun = { score: g.points, time: g.age };
+        $('endChip').hidden = g.points <= life.best;
+        life.best = max(g.points, life.best);
+        life.games++;
+        save();
+        $('reason').textContent = quit ? 'Thread cut' : 'Thread snapped!';
+        $('endScore').textContent = g.points;
+        $('endBest').textContent = life.best;
+        $('streak').textContent = g.longest;
+        $('endFoot').textContent = g.unlocks.length
+          ? 'Unlocked ' + g.unlocks.join(', ') + '!'
+          : g.passed + ' cleared   ·   ' + g.perfects + ' perfect   ·   ' + g.taps.length + ' switches';
+        onCanvas($('sampler'), () => sampler(g, 960, 282, g.taps.length > 19 ? 2 : 1));
+        cards('endCard');
+        tone(393, 300, 0.05);
+        tone(262, 202, 0.06, 0.15, 0.38);
+      }
+      function shareCanvas() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1350;
+        const g = game;
+        onCanvas(canvas, () => {
+          ctx.fillStyle = WHITE;
+          ctx.fillRect(0, 0, 1080, 1350);
+          for (let x = 16; x < 1080; x += 32) for (let y = 16; y < 1350; y += 32) oval(x, y, 1.45, 1.45, COL.dot, null);
+          label(g.points, 65, 182, g.points > 999 ? 178 : 238, INK, 6, 'left');
+          label('S C O R E', 78, 325, 35, '#666', 0, 'left');
+          push(782, 299, -0.12, 2.02);
+          needle(0.1, g.kit.thread, 0, 'share');
+          pop();
+          label(
+            g.passed + ' cleared     ·     ' + g.perfects + ' perfect     ·     ' + g.longest + ' best streak',
+            540,
+            439,
+            39,
+            INK,
+            1,
+          );
+          push(62, 519);
+          sampler(g, 956, 550, clamp(Math.ceil(g.taps.length / 13), 2, 4));
+          pop();
+          label('Stitch It', 540, 1179, 67, INK, 1.8);
+          label('goofyfish.com', 540, 1254, 36, '#777');
+        });
+        return canvas;
+      }
+      function download() {
+        const a = document.createElement('a');
+        a.download = 'stitch-it-' + game.points + '.png';
+        a.href = shareCanvas().toDataURL();
+        a.click();
+        $('toast').textContent = 'Saving your stitches…';
+        $('toast').classList.add('on');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => $('toast').classList.remove('on'), 1350);
+      }
+      $('playBtn').onclick = $('againBtn').onclick = startGame;
+      $('pause').onclick = pause;
+      $('resume').onclick = resume;
+      $('shareBtn').onclick = download;
+      $('home').onclick = () => finishRun(true);
+      $('sound').onclick = () => {
+        audio();
+        life.quiet = !life.quiet;
+        soundToggle();
+        save();
+        tone(489, 670);
+      };
+      for (const btn of document.querySelectorAll('.patches'))
+        btn.onclick = () => {
+          returnTo = mode;
+          collection();
+          cards('closet');
+        };
+      $('done').onclick = () => cards(returnTo);
+      cv.addEventListener('pointerdown', (e) => {
+        if (e.isPrimary && e.button === 0 && mode === 'play') {
+          e.preventDefault();
+          audio();
+          flipSide();
+        }
+      });
+      addEventListener('keydown', (e) => {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+        const k = e.code;
+        if (mode === 'closet') {
+          if (k === 'Escape') cards(returnTo);
+          return;
+        }
+        if (k === 'Space' || k === 'Enter') {
+          if (
+            mode !== 'play' &&
+            document.activeElement.matches('button:focus-visible') &&
+            document.activeElement.offsetWidth
+          )
+            return;
+          e.preventDefault();
+          if (!e.repeat) action();
+          return;
+        }
+        if (e.repeat) return;
+        if (k === 'Escape' || k === 'KeyP') {
+          if (mode === 'pauseCard') resume();
+          else pause();
+        }
+        if (k === 'KeyM') $('sound').click();
+      });
+      addEventListener('resize', () => {
+        fitView();
+        render();
+      });
+      addEventListener('blur', pause);
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) pause();
+      });
+      let last = performance.now();
+      function frame(now) {
+        const dt = clamp((now - last) / 1000, 0, 0.068);
+        last = now;
+        if (!window.__freeze) {
+          if (mode === 'play') {
+            clock += dt;
+            for (let left = dt; left > 0 && mode === 'play'; left -= 1 / 120) advance(min(left, 1 / 120));
+            render();
+          } else if (mode === 'startCard' && !reduced.matches) {
+            clock += dt;
+            coverArt($('cover'), style());
+            render();
+          }
+        }
+        requestAnimationFrame(frame);
+      }
+      fitView();
+      game = newRun(8);
+      cards('startCard');
+      soundToggle();
+      render();
+      if (Q.has('autoplay') || BOT) startGame();
+      requestAnimationFrame(frame);
+    </script>
+  </body>
+</html>
