@@ -56,6 +56,15 @@ const allGames: Game[] = [
     controls: 'hold',
   },
   {
+    slug: 'snowball',
+    name: 'Snowball Panic',
+    tagline: 'Roll up the puffs, bounce off walls and start a snowball chain',
+    description:
+      'Pack a snowball and roll up the puffs on 15 snowy hills. Double jump between ledges, chase 45 stars and take on three bosses. Play solo or share a keyboard with a friend.',
+    addedAt: '2026-12-14',
+    controls: 'arrows',
+  },
+  {
     slug: 'stitch',
     name: 'Stitch It',
     tagline: 'Ride a needle, dodge the buttons and weave through gold rings',
