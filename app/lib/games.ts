@@ -60,7 +60,7 @@ const allGames: Game[] = [
     name: 'Stitch It',
     tagline: 'Ride a needle, dodge the buttons and weave through gold rings',
     description:
-      'Tap to switch sides of the fabric before you snag a button, pin or loose thread. Switch on gold rings to build a streak and mend lost hearts. Stitch patches to unlock new fabrics, then save the pattern you made.',
+      'Tap to switch sides and dodge buttons as your needle speeds up. Hit gold rings to earn animal patches and mend lost hearts. Race through nine levels, then keep stitching in endless remixes. Collect 27 fabrics and save your pattern.',
     addedAt: '2026-12-13',
     controls: 'tap',
   },

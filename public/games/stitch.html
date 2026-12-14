@@ -569,13 +569,13 @@
         min-height: 22px;
         margin: 0 0 15px;
       }
-      #grid {
+      .tiles {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 10px;
         margin: 18px 0;
       }
-      #grid button {
+      .tiles button {
         border: 1.5px solid #0002;
         border-radius: 12px;
         padding: 9px 3px;
@@ -585,22 +585,23 @@
         align-items: center;
         line-height: 1.35;
       }
-      #grid button:disabled {
+      .tiles button:disabled {
         color: #777;
       }
-      #grid button[aria-pressed='true'] {
+      .tiles button[aria-pressed='true'] {
         border: 2px solid #171717;
         background: #fff7d9;
         padding: 8px 2.5px;
       }
-      #grid canvas {
+      .tiles canvas {
         width: 84%;
       }
-      #grid small {
+      .tiles small {
         margin-top: 3px;
         font-size: 12px;
         color: #6b6564;
       }
+      #levels h2,
       #closet h2,
       #pauseCard h2 {
         font-size: 29px;
@@ -662,16 +663,6 @@
         .foot {
           margin-top: 8px;
         }
-        #grid canvas {
-          width: 48%;
-        }
-        #grid {
-          margin: 6px 0;
-          gap: 4px;
-        }
-        #grid button {
-          padding: 3px;
-        }
         #sampler {
           width: 74%;
           margin: 4px auto;
@@ -681,9 +672,6 @@
         }
         #endScore {
           font-size: 50px;
-        }
-        #progress {
-          display: none;
         }
         #hint {
           bottom: 9px;
@@ -697,6 +685,233 @@
         * {
           animation: none !important;
           transition: none !important;
+        }
+      }
+      .links,
+      #pages {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-top: 8px;
+      }
+      .links .link {
+        font-size: 14px;
+        padding-inline: 8px;
+      }
+      #pages {
+        gap: 3px;
+        background: var(--chip);
+        padding: 3px;
+        border-radius: 12px;
+      }
+      #pages button {
+        font-size: 14px;
+        border-radius: 9px;
+        padding: 7px 2px;
+        flex: 1;
+      }
+      #pages [aria-pressed='true'] {
+        background: var(--butter);
+        color: var(--umber);
+      }
+      #meter {
+        display: block;
+        width: 100%;
+        height: 6px;
+        border: none;
+        border-radius: 4px;
+        appearance: none;
+        overflow: hidden;
+        background: #eee;
+        margin-top: 5px;
+      }
+      #meter::-webkit-progress-bar {
+        background: #eee;
+      }
+      #meter::-webkit-progress-value {
+        background: var(--butter-hi);
+      }
+      #meter::-moz-progress-bar {
+        background: var(--butter-hi);
+      }
+      #progress > div {
+        min-width: 120px;
+      }
+      #progressCount {
+        color: #626262;
+      }
+      #bookHint {
+        min-height: 22px;
+      }
+      #tracks button {
+        font-size: 13px;
+      }
+      .tiles button:enabled:hover {
+        border-color: var(--ink);
+      }
+      #overlay {
+        touch-action: pan-y;
+      }
+      #endFoot {
+        color: #555;
+      }
+      #levelHint {
+        margin-top: 7px;
+      }
+      #banner {
+        white-space: pre-line;
+        width: max-content;
+        max-width: 95vw;
+      }
+      .links .link {
+        border-radius: 9px;
+        min-height: 35px;
+        padding-block: 6px;
+      }
+      .links .link:hover,
+      #backToCard:hover {
+        background: var(--chip);
+      }
+      .links {
+        gap: 5px;
+      }
+      .levels::before {
+        content: '';
+        width: 5px;
+        height: 5px;
+        background: var(--butter);
+        box-shadow:
+          8px 0 var(--butter),
+          0 8px var(--butter),
+          8px 8px var(--butter),
+          0 0 0 1px var(--ink),
+          8px 0 0 1px var(--ink),
+          0 8px 0 1px var(--ink),
+          8px 8px 0 1px var(--ink);
+        margin: 0 9px 8px 0;
+      }
+      @media (max-width: 740px) {
+        #banner {
+          top: auto;
+          bottom: max(env(safe-area-inset-bottom), 14px);
+          font-size: 15px;
+        }
+      }
+      @media (max-width: 460px) {
+        #progress {
+          padding: 5px 8px;
+        }
+        #progressTitle {
+          font-size: 13px;
+        }
+        #nextPatch {
+          width: 36px;
+        }
+        #progress > div {
+          min-width: 104px;
+        }
+        #grid,
+        #tracks {
+          gap: 5px;
+        }
+        #tracks button {
+          font-size: 12px;
+        }
+        #tracks canvas,
+        #grid canvas {
+          max-width: 65px;
+        }
+        .links .link {
+          font-size: 13px;
+          padding-inline: 5px;
+        }
+      }
+      @media (max-height: 730px) {
+        #grid,
+        #tracks {
+          margin: 10px 0;
+          gap: 5px;
+        }
+        .tiles canvas {
+          max-width: 8vh;
+        }
+        .tiles button {
+          padding: 5px 2px;
+        }
+        #grid button[aria-pressed='true'] {
+          padding: 4px 1px;
+        }
+        .tiles small {
+          margin-top: 0;
+        }
+      }
+      @media (max-height: 560px) {
+        #progress {
+          display: flex;
+          margin-top: 4px;
+          padding: 4px 8px;
+        }
+        #progressTitle {
+          font-size: 13px;
+        }
+        #progressCount,
+        #nextPatch {
+          display: none;
+        }
+        #meter {
+          margin-top: 2px;
+          height: 4px;
+        }
+      }
+      @media (max-height: 640px) {
+        #tracks canvas,
+        #grid canvas {
+          max-width: min(65px, 9vh);
+        }
+        #levels,
+        #closet {
+          padding: 13px;
+        }
+        #tracks button,
+        #grid button {
+          padding: 3px 1px;
+        }
+        #grid button[aria-pressed='true'] {
+          padding: 2px 0;
+        }
+        #levelHint,
+        #selectionHint,
+        #bookHint {
+          font-size: 13px;
+          margin-top: 5px;
+        }
+        #levels h2,
+        #closet h2 {
+          font-size: 23px;
+        }
+      }
+      @media (max-width: 370px) {
+        .links {
+          gap: 0;
+        }
+        .links .link {
+          padding-inline: 3px;
+          gap: 5px;
+        }
+        #endScore {
+          font-size: 47px;
+        }
+        #endBest,
+        #streak {
+          font-size: 26px !important;
+        }
+        #againBtn {
+          font-size: 16px;
+        }
+        #levels,
+        #closet,
+        #endCard {
+          padding-inline: 12px;
         }
       }
     </style>
@@ -724,6 +939,7 @@
         <div>
           <div id="progressTitle"></div>
           <div id="progressCount"></div>
+          <progress id="meter" max="1" value="0"></progress>
         </div>
       </div>
     </div>
@@ -740,16 +956,19 @@
         <p class="tag">
           Tap to switch sides and dodge the buttons.
           <br />
-          Switch on a gold ring for a bonus.
+          Switch on gold rings to earn animal patches.
         </p>
         <div class="actions">
           <button class="btn primary" id="playBtn">
-            Play
+            <span id="playLabel">Play</span>
             <kbd class="kbd-only">Space</kbd>
           </button>
         </div>
         <div class="foot" id="startFoot"></div>
-        <button class="link patches"></button>
+        <div class="links">
+          <button class="link levels"></button>
+          <button class="link patches"></button>
+        </div>
       </section>
       <section class="card panel" id="endCard">
         <div class="row">
@@ -774,7 +993,7 @@
         <div class="foot" id="endFoot"></div>
         <div class="actions">
           <button class="btn primary" id="againBtn">
-            Play again
+            <span id="againLabel">Play again</span>
             <kbd class="kbd-only">Space</kbd>
           </button>
           <button class="btn ghost" id="shareBtn" aria-label="Save stitch pattern" title="Download your stitch pattern">
@@ -792,18 +1011,29 @@
             </svg>
           </button>
         </div>
-        <button class="link patches"></button>
+        <div class="links">
+          <button class="link levels"></button>
+          <button class="link patches"></button>
+        </div>
       </section>
       <section class="card panel" id="closet">
         <h2>Patch book</h2>
-        <div class="foot">
-          Clear obstacles to stitch each patch.
-          <br />
-          Finish one to unlock its fabric and thread.
+        <div id="pages" role="group" aria-label="Patch sets">
+          <button>Classics</button><button>Treats</button><button>Animals</button>
         </div>
-        <div id="grid"></div>
+        <div class="foot" id="bookHint"></div>
+        <div class="tiles" id="grid"></div>
         <div id="selection"></div>
         <div class="actions"><button class="btn primary" id="done">Done</button></div>
+      </section>
+      <section class="card panel" id="levels">
+        <h2>Levels</h2>
+        <div id="levelHint" class="foot"></div>
+        <div id="tracks" class="tiles"></div>
+        <div id="selectionHint" class="foot">
+          Hit the ring target to sew the animal patch.<br />Start with three hearts and zero points.
+        </div>
+        <button class="link" id="backToCard">Back</button>
       </section>
       <section class="card panel" id="pauseCard">
         <h2>Paused</h2>
@@ -1611,6 +1841,352 @@
             'oooo....oooo',
           ],
         ],
+        [
+          'Berry',
+          '#ffe8cc',
+          '#e84456',
+          170,
+          [
+            '.....g.g.....',
+            '...ggggggg...',
+            '..##ggggg##..',
+            '.###y#g#y###.',
+            '.############',
+            '.#y###y###y#.',
+            '..#########..',
+            '..##y###y##..',
+            '...#######...',
+            '....##y##....',
+            '.....###.....',
+          ],
+        ],
+        [
+          'Donut',
+          '#caebea',
+          '#e76ca5',
+          245,
+          [
+            '....####....',
+            '..###oy###..',
+            '.##y####ob#.',
+            '.####gg####.',
+            '##b#....#o##',
+            '#y##....###y',
+            '####....#g##',
+            'y##o#######y',
+            '.yy###y#yy#.',
+            '.yyyyyyyyyy.',
+            '..yyyyyyyy..',
+            '....yyyy....',
+          ],
+        ],
+        [
+          'Melon',
+          '#e0deff',
+          '#e34a53',
+          340,
+          [
+            '......##.....',
+            '.....####....',
+            '....##k###...',
+            '...######k#..',
+            '..##k######..',
+            '.#####k###k#.',
+            'o##k########o',
+            'goo###k###oog',
+            '.ggooooooogg.',
+            '..ggggggggg..',
+            '....ggggg....',
+          ],
+        ],
+        [
+          'Pop',
+          '#fce4ab',
+          '#328ad4',
+          460,
+          [
+            '....###....',
+            '...#oo##...',
+            '..##o####..',
+            '..##o####..',
+            '..##o####..',
+            '..ooooooo..',
+            '..ppppppp..',
+            '..ppppppp..',
+            '..ppppppp..',
+            '.....y.....',
+            '.....y.....',
+            '.....y.....',
+          ],
+        ],
+        [
+          'Pizza',
+          '#ffdbdc',
+          '#e87632',
+          620,
+          [
+            '...#######...',
+            '.###########.',
+            '##yyyyyyyyy##',
+            '.yppyyooyppy.',
+            '..ppyyyyypp..',
+            '..yyygppyyy..',
+            '...yyyppyy...',
+            '...yppyygy...',
+            '...yppyyy....',
+            '...y.yyy.....',
+            '.....yyy.....',
+            '......y......',
+          ],
+        ],
+        [
+          'Cupcake',
+          '#cde4fb',
+          '#b55183',
+          820,
+          [
+            '......g.....',
+            '.....pp.....',
+            '....oooo....',
+            '...oyooob...',
+            '..ooooopoo..',
+            '..obooyooo..',
+            '.oooooooyoo.',
+            '.##o##oo###.',
+            '.##########.',
+            '..#p#p#p##..',
+            '..#p#p#p##..',
+            '...######...',
+          ],
+        ],
+        [
+          'Lemon',
+          '#cdebd7',
+          '#f6ac17',
+          1080,
+          [
+            '.......ggggg.',
+            '......ggggg..',
+            '.....g....##.',
+            '....######o#.',
+            '..###ooo###..',
+            '.###oo######.',
+            '.##o########.',
+            '.###########.',
+            '.##########..',
+            '..########...',
+            '.#######.....',
+            '.##..........',
+          ],
+        ],
+        [
+          'Pretzel',
+          '#e3dafa',
+          '#ad5725',
+          1420,
+          [
+            '..###...###..',
+            '.#o###.###o#.',
+            '##...###...##',
+            '##...#o#...##',
+            '#o..#####..o#',
+            '##.##...##.##',
+            '.###.....###.',
+            '.###########.',
+            '..##o###o##..',
+          ],
+        ],
+        [
+          'Sundae',
+          '#fbe2d8',
+          '#894acf',
+          1850,
+          [
+            '.......g.....',
+            '......pp.....',
+            '.....oooo....',
+            '...###ooooo..',
+            '..##o##ooyoo.',
+            '..#######ooo.',
+            '.#####pppppp.',
+            '.bbbbbbbbbbb.',
+            '..boobbbbbb..',
+            '...bbbbbbb...',
+            '.....bbb.....',
+            '......b......',
+            '....bbbbb....',
+          ],
+        ],
+        [
+          'Bunny',
+          '#cbdff2',
+          '#f57990',
+          null,
+          [
+            '..oo.....oo..',
+            '.ooo.....ooo.',
+            '.opo.....opo.',
+            '.opo.....opo.',
+            '.ooo.....ooo.',
+            '..ooooooooo..',
+            '.ooooooooooo.',
+            '.ookoooookoo.',
+            '.ookoo#ookoo.',
+            '.o##ooooo##o.',
+            '..ooooooooo..',
+          ],
+        ],
+        [
+          'Bee',
+          '#f9e7b1',
+          '#f19c15',
+          null,
+          [
+            '...oo...oo...',
+            '..oooo.oooo..',
+            '..oooo.oooo..',
+            '...kk#k##....',
+            '..##k#k###...',
+            '.###k#k##k#..',
+            'k###k#k##k#..',
+            '.###k#k###p..',
+            '..##k#k###...',
+            '...kk#k##....',
+          ],
+        ],
+        [
+          'Frog',
+          '#fde5b2',
+          '#429e60',
+          null,
+          [
+            '..###...###..',
+            '.#ooo#.#ooo#.',
+            '.#oko###oko#.',
+            '##ooo###ooo##',
+            '#############',
+            '#pp#######pp#',
+            '###k#####k###',
+            '####kkkkk####',
+            '.##ooooooo##.',
+            '..ooooooooo..',
+          ],
+        ],
+        [
+          'Crab',
+          '#b2e2ee',
+          '#eb5942',
+          null,
+          [
+            '#..#.....#..#',
+            '####.o.o.####',
+            '.##..k.k..##.',
+            '..#########..',
+            '...#######...',
+            '.####oko####.',
+            '#..#######..#',
+            '..#########..',
+            '.#..#####..#.',
+            '#..#.....#..#',
+          ],
+        ],
+        [
+          'Cat',
+          '#ded7f7',
+          '#ef903c',
+          null,
+          [
+            '.#.........#.',
+            '.##.......##.',
+            '.#p#.....#p#.',
+            '.#pp#####pp#.',
+            '.###########.',
+            '.##k#####k##.',
+            '.##k#ooo#k##.',
+            'kk##ookoo##kk',
+            '.###ooooo###.',
+            'kk##ooooo##kk',
+            '..#########..',
+          ],
+        ],
+        [
+          'Jelly',
+          '#c3e8e6',
+          '#d45c9c',
+          null,
+          [
+            '....####....',
+            '..########..',
+            '.##oo######.',
+            '.#o########.',
+            '###k####k###',
+            '###k####k###',
+            '############',
+            '.##..##..##.',
+            '..#..#....#.',
+            '.#..#....#..',
+            '.#...#...#..',
+            '..#...#...#.',
+          ],
+        ],
+        [
+          'Fox',
+          '#d6e5c5',
+          '#df631f',
+          null,
+          [
+            'k...........k',
+            '##.........##',
+            '#o#.......#o#',
+            '#oo#######oo#',
+            '.###########.',
+            '.###########.',
+            '.##k#####k##.',
+            '.oo#######oo.',
+            '..ooo###ooo..',
+            '...ooo#ooo...',
+            '....ookoo....',
+            '.....ooo.....',
+          ],
+        ],
+        [
+          'Bat',
+          '#d1c9eb',
+          '#564695',
+          null,
+          [
+            '....#...#....',
+            '#...##.##...#',
+            '##..#####..##',
+            '###.#y#y#.###',
+            '#############',
+            '#####o#o#####',
+            '.###########.',
+            '.#..#####..#.',
+            '.....###.....',
+            '......#......',
+          ],
+        ],
+        [
+          'Dragon',
+          '#f8daca',
+          '#158779',
+          null,
+          [
+            '...y...y.....',
+            '..yy..yy..y..',
+            '..######.yy..',
+            '.##oo#####...',
+            '.##ok#####yy.',
+            '###########..',
+            '#k######o#yy.',
+            '#######oo##..',
+            '...o.o#oo###.',
+            '.######ooo#y.',
+            '..####oooo##.',
+            '.....#oooo##.',
+          ],
+        ],
       ].map(([name, cloth, thread, need, rows], index) => {
         const stitches = [];
         for (let y = rows.length - 1; y >= 0; y--) {
@@ -1629,7 +2205,7 @@
         };
       });
       const life = Object.assign(
-        { best: 0, games: 0, stitches: 0, style: 0, quiet: false, learned: false },
+        { best: 0, games: 0, stitches: 0, style: 0, highest: 1, rings: [], quiet: false, learned: false },
         TEST ? {} : store.get('life', {}),
       );
       function save() {
@@ -1638,11 +2214,53 @@
       function style() {
         return kits[life.style] || kits[0];
       }
+      // Each phrase describes a weaving rhythm. A capital letter leaves a longer
+      // gap, x switches faces and s stays put. Every variation has enough rings.
+      const stages = [
+        { name: 'Bunny Hop', speed: 225, goal: 3, beats: ['XXXsXXxsXX', 'XXXxsXXXsX'] },
+        { name: 'Bee Line', speed: 330, goal: 5, beats: ['XxxsXxxsXxxx', 'XxxxXxxsXxxs'] },
+        { name: 'Leapfrog', speed: 395, goal: 6, beats: ['XsXxXsXxsXxxXs', 'XsXxsXxxXsXxXs'] },
+        { name: 'Crab Walk', speed: 455, goal: 6, beats: ['XxsxsXxxsxsXxxxs', 'XxxsxsXxsxsXxxsx'] },
+        { name: 'Cat’s Cradle', speed: 510, goal: 8, beats: ['XxXxxXxXxxsXxXxxxs', 'XxxXxXxxsXxXxxsXxx'] },
+        { name: 'Jelly Jam', speed: 555, goal: 9, beats: ['XxxssXxxxxXxxssXxxxx', 'XxxxxXxxssXxxxxXxxss'] },
+        { name: 'Fox Trot', speed: 598, goal: 10, beats: ['XxsXxXxsXxXxsXxXxsXxxx', 'XxXxsXxXxsXxXxsXxxxXxs'] },
+        { name: 'Bat Dash', speed: 635, goal: 12, beats: ['XxxxxsXxxxXxsXxxxxsXxxxx', 'XxsXxxxxsXxxxxXxxxxsXxxx'] },
+        {
+          name: 'Dragon Rush',
+          speed: 666,
+          goal: 14,
+          beats: ['XxxsXxxxxsXxXxxxxxsXxxsXxx', 'XxxxxsXxsXxxXxxsXxxxxsXxxx'],
+        },
+      ];
+      const pageSize = 9;
+      const animals = kits.slice(2 * pageSize);
+      let selectedLevel = 1,
+        bookPage = 0;
+      function stageIndex(level) {
+        return (level - 1) % stages.length;
+      }
+      function stageName(level) {
+        return level > stages.length ? 'Remix ' + (level - stages.length) : stages[level - 1].name;
+      }
+      function pace(level) {
+        if (level <= stages.length) return stages[level - 1].speed;
+        return 750 - 54 * Math.exp(-(level - stages.length - 1) / 5);
+      }
+      function ringsFor(k) {
+        return life.rings[animals.indexOf(k)] || 0;
+      }
+      function goalFor(k) {
+        return stages[animals.indexOf(k)].goal;
+      }
+      function sewn(k) {
+        return k.need === null ? ringsFor(k) >= goalFor(k) : life.stitches >= k.need;
+      }
       function nextKit() {
-        return kits.find((k) => k.need > life.stitches);
+        return kits.find((k) => k.need !== null && !sewn(k));
       }
       function fillAmount(k) {
-        if (k.need <= life.stitches) return 1;
+        if (k.need === null) return min(1, ringsFor(k) / goalFor(k));
+        if (sewn(k)) return 1;
         const start = kits[k.index - 1].need;
         return max(0, (life.stitches - start) / (k.need - start));
       }
@@ -1681,37 +2299,87 @@
         });
       }
       function patchStatus() {
-        const k = nextKit() || style();
-        $('progressTitle').textContent = nextKit() ? k.name + ' patch' : 'All patches sewn';
-        $('progressCount').textContent = nextKit()
-          ? life.stitches + ' / ' + k.need + ' stitches'
-          : life.stitches + ' stitches';
-        swatch($('nextPatch'), k, fillAmount(k));
+        const g = game,
+          index = stageIndex(g.level),
+          animal = animals[index],
+          stage = stages[index];
+        const o = g.plan.find((a) => !a.judged);
+        $('progressTitle').textContent = 'Level ' + g.level + ' · ' + stageName(g.level);
+        $('progressCount').textContent = sewn(animal)
+          ? g.rings + (g.rings === 1 ? ' perfect ring' : ' perfect rings')
+          : animal.name + ' · ' + g.rings + '/' + stage.goal + ' rings';
+        $('meter').value = o.step / o.length;
+        $('meter').setAttribute('aria-label', o.step + ' of ' + o.length + ' obstacles');
+        swatch($('nextPatch'), animal, sewn(animal) ? 1 : g.rings / stage.goal);
+      }
+      function tile(k, title, detail, amount) {
+        const btn = document.createElement('button');
+        const img = document.createElement('canvas');
+        img.width = img.height = 200;
+        swatch(img, k, amount);
+        const desc = document.createElement('small');
+        desc.textContent = detail;
+        btn.append(img, title, desc);
+        return btn;
       }
       function collection() {
         $('selection').textContent = style().name + ' fabric selected';
+        for (const [i, tab] of [...$('pages').children].entries()) {
+          tab.setAttribute('aria-pressed', String(i === bookPage));
+        }
+        const next = nextKit();
+        $('bookHint').textContent =
+          bookPage === 2
+            ? 'Hit the ring target in a single visit to each level.'
+            : life.stitches +
+              ' stitches · ' +
+              (next ? next.need - life.stitches + ' to ' + next.name : 'All fabrics sewn!');
         $('grid').replaceChildren();
-        for (const k of kits) {
-          const open = k.need <= life.stitches;
-          const btn = document.createElement('button');
+        const start = bookPage * pageSize;
+        for (const k of kits.slice(start, start + pageSize)) {
+          const open = sewn(k);
+          const detail = open
+            ? life.style === k.index
+              ? 'Wearing'
+              : 'Wear'
+            : k.need === null
+              ? 'Lv ' + (k.index - start + 1) + ' · ' + ringsFor(k) + '/' + goalFor(k)
+              : k.need - life.stitches + ' to go';
+          const btn = tile(k, k.name, detail, open || k === next ? fillAmount(k) : 1);
+          if (!open && k !== next) btn.firstChild.style.opacity = 0.45;
           btn.disabled = !open;
           btn.setAttribute('aria-pressed', String(life.style === k.index));
-          const img = document.createElement('canvas');
-          img.width = img.height = 200;
-          swatch(img, k, open ? 1 : k === nextKit() ? fillAmount(k) : 0.7);
-          if (!open && k !== nextKit()) img.style.opacity = 0.35;
-          const desc = document.createElement('small');
-          desc.textContent = open ? (life.style === k.index ? 'Wearing' : 'Wear') : k.need - life.stitches + ' to go';
-          btn.append(img, k.name, desc);
           btn.onclick = () => {
             life.style = k.index;
             save();
             collection();
             tone(680, 970);
-            $('grid').children[k.index].focus();
+            $('grid').children[k.index - start].focus();
           };
           $('grid').append(btn);
         }
+      }
+      function levelMenu() {
+        $('tracks').replaceChildren();
+        for (const [i, stage] of stages.entries()) {
+          const k = animals[i],
+            level = i + 1,
+            locked = level > life.highest;
+          const detail = locked ? 'Locked' : sewn(k) ? 'Patch sewn!' : ringsFor(k) + '/' + stage.goal + ' rings';
+          const btn = tile(k, level + '. ' + stage.name, detail, 1);
+          btn.disabled = locked;
+          btn.setAttribute('aria-label', 'Play level ' + level + ', ' + stage.name + ', ' + detail);
+          if (locked) btn.firstChild.style.opacity = 0.32;
+          btn.onclick = () => {
+            selectedLevel = level;
+            startGame();
+          };
+          $('tracks').append(btn);
+        }
+        $('levelHint').textContent =
+          life.highest > stages.length
+            ? 'Best level ' + life.highest + ' · Endless remixes after level 9'
+            : 'Reach a level to unlock it. Tap one to play.';
       }
 
       // Forward distance is the simulation clock for obstacles, the timing rings and the sewn trace.
@@ -1757,6 +2425,9 @@
           combo: 0,
           longest: 0,
           perfects: 0,
+          level: selectedLevel,
+          rings: 0,
+          speed: pace(selectedLevel),
           plan: [],
           cursor: 0,
           count: 0,
@@ -1770,8 +2441,8 @@
           freeze: 0,
           hurt: 0,
           death: 0,
-          message: '',
           messageTime: 0,
+          notices: [],
           intro: !life.learned && !BOT,
           waiting: false,
           slow: 0,
@@ -1781,32 +2452,92 @@
         extend(g);
         return g;
       }
-      function speedAt(n) {
-        return 218 + 222 * (1 - Math.exp(-n / 29)) + min(n, 150) * 0.38;
-      }
       function extend(g) {
-        while (g.cursor < g.x + 2000) {
-          const n = g.count++,
-            r = g.random,
-            burst = n > 5 && n % 12 >= 9;
-          const same = n >= 3 && !burst && g.repeat !== true && r() < 0.3;
+        if (g.cursor >= g.x + 2000) return;
+        // Queue a whole level ahead. Only the next unjudged obstacle sets
+        // the live tempo, so looking ahead never accelerates the player.
+        const r = g.random,
+          level = g.plan.length ? g.plan.at(-1).level + 1 : g.level;
+        const stage = stages[stageIndex(level)];
+        const remix = level > stages.length;
+        let beats = stage.beats[floor(r() * stage.beats.length)];
+        if (remix) {
+          // Shuffle the rhythm on each lap, retaining plenty of gold rings.
+          beats =
+            'X' +
+            Array.from({ length: 25 }, (_, i) => (i % 3 === 0 && r() < 0.7 ? 's' : r() < 0.17 ? 'X' : 'x')).join('');
+        }
+        for (let i = 0; i < beats.length; i++) {
+          const beat = beats[i],
+            first = !g.cursor;
+          const same = beat === 's';
           const side = same ? g.previous : -g.previous;
-          g.repeat = same;
           g.previous = side;
-          const span = n === 0 ? 554 : n < 3 ? 461 : burst ? 324 : 382 + r() * 98 - min(40, n * 0.7);
+          // Allow one beat to read the new level. At top speed the shortest
+          // gap still leaves (322 - 2 * HIT) / 750 = 256 ms to change sides.
+          const span = first
+            ? max(554, pace(level) * 1.36 + 194)
+            : i === 0
+              ? pace(level) * 1.1 + 194
+              : (beat === 'X' ? 443 : 334) + r() * 28 - min(12, level);
+          const seam = !i && !first ? round((g.cursor + 135) / 36) * 36 : null;
           g.cursor += span;
           const gate = same ? null : g.cursor - min(194, span * 0.49);
-          const kind = n < 2 ? 0 : n === 2 ? 1 : floor(r() * min(4, 2 + floor(n / 4)));
-          // Simulated response error is fixed at spawn so refresh rate does not affect bot play.
+          const kind = level === 1 && i < 3 ? (i === 2 ? 1 : 0) : floor(r() * (level === 1 ? 3 : 4));
+          const n = g.count++;
           const delay = gauss(g.botRng) * 0.22 + (n < 6 ? 0 : g.botRng() < min(0.49, (n - 5) * 0.026) ? 0.34 : 0.015);
-          g.plan.push({ x: g.cursor, side, gate, kind, angle: (r() - 0.5) * 0.75, delay, burst });
+          g.plan.push({
+            x: g.cursor,
+            side,
+            gate,
+            kind,
+            angle: (r() - 0.5) * 0.75,
+            delay,
+            level,
+            seam,
+            step: i,
+            length: beats.length,
+          });
         }
       }
-      function say(txt) {
-        game.message = txt;
-        game.messageTime = 1.8;
-        $('banner').textContent = txt;
-        $('banner').hidden = false;
+      function unlock(k) {
+        game.unlocks.push(k.name);
+        game.notices.push(k.name + ' patch complete!');
+        [523, 659, 784, 1046].forEach((v, i) => tone(v, v, 0.07, 0.075 * i, 0.27));
+      }
+      function progress(o) {
+        const g = game;
+        const index = stageIndex(g.level),
+          animal = animals[index];
+        if (!o.hit) {
+          const next = nextKit();
+          life.stitches++;
+          if (next && sewn(next)) unlock(next);
+          if (o.bonus) {
+            g.rings++;
+            if (g.rings > ringsFor(animal)) {
+              life.rings[index] = g.rings;
+              if (g.rings === goalFor(animal)) unlock(animal);
+            }
+          }
+        }
+        if (o.step + 1 === o.length && g.lives > 0) {
+          g.level++;
+          life.highest = max(g.level, life.highest);
+          g.rings = 0;
+          g.notices.unshift('Level ' + g.level + ' · ' + stageName(g.level) + '  ↑');
+          [440, 660, 880].forEach((v, i) => tone(v, v, 0.065, i * 0.08, 0.2));
+          sparks(0, 0, animal.thread, 16);
+        }
+        // One clear can mend a heart, finish a patch and start a level.
+        if (g.notices.length) {
+          g.messageTime = 1.8;
+          $('banner').textContent = g.notices.join('\n');
+          $('banner').hidden = false;
+          g.notices.length = 0;
+        }
+        save();
+        patchStatus();
       }
       function popText(txt, hot = false) {
         game.words.push({ txt, hot, t: 0 });
@@ -1879,7 +2610,7 @@
             g.longest = max(g.longest, g.combo);
             if (g.combo % 5 === 0 && g.lives < 3) {
               g.lives++;
-              say('Heart mended!');
+              g.notices.push('Heart mended!');
               tone(784, 988, 0.09, 0.08, 0.25);
             }
           } else {
@@ -1889,19 +2620,11 @@
           const earn = o.bonus ? min(g.combo + 1, 5) : 1;
           g.points += earn;
           if (o.bonus) sparks(0, 0, GOLD, 5);
-          const next = nextKit();
-          life.stitches++;
-          if (next && life.stitches === next.need) {
-            g.unlocks.push(next.name);
-            say(next.name + ' patch complete!');
-            [523, 659, 784, 1046].forEach((v, i) => tone(v, v, 0.07, 0.075 * i, 0.27));
-          } else if (g.passed % 12 === 0) say(g.passed + ' cleared!');
-          save();
-          patchStatus();
           $('score').classList.remove('bump');
           void $('score').offsetWidth;
           $('score').classList.add('bump');
         }
+        progress(o);
         g.record.push({ x: o.x, side: o.side, bonus: o.bonus && !hit, hit });
         hud();
       }
@@ -1928,11 +2651,15 @@
           return;
         }
         if (g.waiting) return;
-        const v = speedAt(g.passed) * (1 - g.slow * 0.42);
+        const o = g.plan.find((a) => !a.judged);
+        const target = lerp(pace(g.level), pace(g.level + 1), o.step / o.length);
+        g.speed = min(target, g.speed + dt * 85);
+        const v = g.speed * (1 - g.slow * 0.42);
         g.slow = max(0, g.slow - dt);
         g.x += v * dt;
         g.age += dt;
-        g.flip = min(1, g.flip + dt / 0.166);
+        // Finish the flip before the next collision even on the shortest beat.
+        g.flip = min(1, g.flip + dt / min(0.166, 88 / g.speed));
         g.pose = lerp(g.from, g.side, EASE.soft(g.flip));
         if (g.intro && g.x >= g.plan[0].gate) {
           g.x = g.plan[0].gate;
@@ -1942,7 +2669,6 @@
         }
         extend(g);
         if (g.plan[0].x < g.x - 1500) g.plan.shift();
-        const o = g.plan.find((a) => !a.judged);
         if (BOT && !o.acted && o.side === g.side && g.x >= (o.gate ?? o.x - 172) + o.delay * v) {
           o.acted = true;
           flipSide();
@@ -1979,6 +2705,84 @@
       function slope(x) {
         return reduced.matches ? 0 : cos(x * 0.006) * 0.066 + cos(x * 0.013 + 0.6) * 0.039;
       }
+      // The weave changes at a stitched seam, independently of the player's dye.
+      function weave(g, left, right) {
+        const light = '#ffffff55',
+          shade = '#21354114';
+        const joins = g.plan.filter((o) => o.seam !== null && o.seam >= left && o.seam < right);
+        let level = joins.length ? joins[0].level - 1 : g.level;
+        for (let x = floor(left / 36) * 36; x < right; x += 36) {
+          const seam = joins.find((o) => x === o.seam);
+          if (seam) level = seam.level;
+          push(x - g.x, wave(x), slope(x));
+          switch (stageIndex(level)) {
+            case 0: // Gingham
+              for (const a of [0, 18]) path([a, -46, a, 47], '#ffffff35', 7);
+              for (const y of [-28, -9, 10, 29]) path([0, y, 36, y], '#ffffff30', 7);
+              break;
+            case 1: // Honeycomb
+              for (const y of [-20, 0, 20]) {
+                const a = y ? 18 : 0;
+                path(
+                  [a - 12, y, a - 6, y - 10, a + 6, y - 10, a + 12, y, a + 6, y + 10, a - 6, y + 10, a - 12, y],
+                  light,
+                  2.5,
+                );
+              }
+              break;
+            case 2:
+              for (const y of [-22, 0, 22]) oval(y ? 18 : 0, y, 6, 6, light, null);
+              break;
+            case 3:
+              path([-16, 38, 16, -38], light, 11);
+              path([-4, 38, 28, -38], shade, 3);
+              break;
+            case 4: // Argyle
+              for (const y of [-18, 18]) path([0, y, 18, y - 18, 36, y, 18, y + 18], null, 0, light);
+              path([0, -36, 36, 0, 0, 36], shade, 2);
+              path([36, -36, 0, 0, 36, 36], shade, 2);
+              break;
+            case 5:
+              for (const y of [-20, 0, 20]) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.bezierCurveTo(12, y - 16, 24, y + 16, 36, y);
+                finish(null, light, 4);
+              }
+              break;
+            case 6:
+              path([-14, -36, 10, 0, -14, 36], light, 8);
+              path([-3, -36, 21, 0, -3, 36], shade, 3);
+              break;
+            case 7:
+              for (const y of [-21, 0, 21]) {
+                const a = y ? 0 : 18,
+                  r = y ? 6 : 10;
+                path(
+                  [a - r, y, a - 2, y - 2, a, y - r, a + 2, y - 2, a + r, y, a + 2, y + 2, a, y + r, a - 2, y + 2],
+                  null,
+                  0,
+                  light,
+                );
+              }
+              break;
+            case 8: // Scales
+              for (const y of [-18, 0, 18]) {
+                ctx.beginPath();
+                ctx.arc(y ? 0 : 18, y - 4, 18, 0, PI);
+                finish(null, light, 3);
+              }
+              break;
+          }
+          if (seam) {
+            path([0, -45, 0, 47], shade, 11);
+            for (let y = -27; y <= 27; y += 18) {
+              for (const d of [-1, 1]) path([-6, y - 5 * d, 6, y + 5 * d], '#34484f88', 2);
+            }
+          }
+          pop();
+        }
+      }
       function fabric(g) {
         const left = floor((g.x - cam.back - 60) / 20) * 20,
           right = g.x + cam.front + 80;
@@ -1996,14 +2800,7 @@
         strip(-44, 59, '#2e232317', null);
         strip(-49, 52, g.kit.cloth, INK, 2.6);
         strip(38, 52, '#1d364419', null);
-        // Woven checks, both hems and tiny slubs.
-        for (let x = left; x < right; x += 20) {
-          const u = x - g.x,
-            y = wave(x),
-            z = wave(x + 7);
-          path([u, y - 47, u + 7, z - 47, u + 7, z + 49, u, y + 49], null, 0, '#ffffff25');
-        }
-        for (let y = -37; y <= 39; y += 19) path(edge(y), '#ffffff37', 7);
+        weave(g, left, right);
         for (let s of [-1, 1]) {
           path(edge(s * 43), s === 1 ? '#40586155' : '#fff8', 1.6);
           ctx.setLineDash([8, 8]);
@@ -2225,12 +3022,17 @@
           coverArt($('cover'), style());
           $('startFoot').textContent = 'Best ' + life.best + '   ·   ' + life.stitches + ' stitches';
         }
+        $('playLabel').textContent = 'Play · Level ' + selectedLevel;
+        $('againLabel').textContent = 'Replay · Level ' + selectedLevel;
+        for (const btn of document.querySelectorAll('.levels')) {
+          btn.textContent = 'Levels · ' + min(life.highest, stages.length) + '/' + stages.length;
+        }
         for (const btn of document.querySelectorAll('.patches')) {
           btn.innerHTML =
             '<svg viewBox="0 0 24 24"><path d="M12 1 23 12 12 23 1 12Z" stroke="#141414" stroke-width="1.8" fill="' +
             style().cloth +
             '"/><path d="M12 5 19 12 12 19 5 12Z" stroke="#141414" stroke-width="1.3" stroke-dasharray="2 2" fill="none"/></svg>Patch book · ' +
-            kits.filter((k) => life.stitches >= k.need).length +
+            kits.filter(sewn).length +
             '/' +
             kits.length;
         }
@@ -2256,6 +3058,7 @@
         audio();
         soundToggle();
         game = newRun(floor(Math.random() * 4294967296));
+        last = performance.now();
         $('tip').textContent = 'Tap to switch sides';
         cards('play');
         hud();
@@ -2313,9 +3116,11 @@
             last = a;
           }
           p.lineTo(w - margin, y(side));
-          cord(p, thread, min(11, rh * 0.056));
+          const spacing = (w * rows) / max(1, g.taps.length);
+          cord(p, thread, min(11, rh * 0.056, max(2, spacing * 0.32)));
           for (const t of g.taps)
-            if (t.good && t.x >= j * span && t.x < (j + 1) * span) sparkle(x(t.x), rh * 0.5, min(17, rh * 0.085), GOLD);
+            if (t.good && t.x >= j * span && t.x < (j + 1) * span)
+              sparkle(x(t.x), rh * 0.5, min(17, rh * 0.085, max(3, spacing * 0.28)), GOLD);
           for (const o of g.record)
             if (o.hit && o.x >= j * span && (o.x < (j + 1) * span || j === rows - 1)) {
               const a = x(min(g.x, o.x));
@@ -2336,10 +3141,17 @@
         $('endScore').textContent = g.points;
         $('endBest').textContent = life.best;
         $('streak').textContent = g.longest;
-        $('endFoot').textContent = g.unlocks.length
-          ? 'Unlocked ' + g.unlocks.join(', ') + '!'
-          : g.passed + ' cleared   ·   ' + g.perfects + ' perfect   ·   ' + g.taps.length + ' switches';
-        onCanvas($('sampler'), () => sampler(g, 960, 282, g.taps.length > 19 ? 2 : 1));
+        const next = nextKit();
+        const reward =
+          g.unlocks.length > 2
+            ? g.unlocks.length + ' patches sewn!'
+            : g.unlocks.length
+              ? 'Sewn: ' + g.unlocks.join(' & ')
+              : next
+                ? next.need - life.stitches + ' to ' + next.name
+                : life.stitches + ' stitches';
+        $('endFoot').textContent = 'Level ' + g.level + ' · ' + g.perfects + ' perfect · ' + reward;
+        onCanvas($('sampler'), () => sampler(g, 960, 282, clamp(Math.ceil(g.taps.length / 30), 1, 3)));
         cards('endCard');
         tone(393, 300, 0.05);
         tone(262, 202, 0.06, 0.15, 0.38);
@@ -2359,7 +3171,7 @@
           needle(0.1, g.kit.thread, 0, 'share');
           pop();
           label(
-            g.passed + ' cleared     ·     ' + g.perfects + ' perfect     ·     ' + g.longest + ' best streak',
+            'Level ' + g.level + '     ·     ' + g.perfects + ' perfect     ·     ' + g.longest + ' best streak',
             540,
             439,
             39,
@@ -2399,10 +3211,27 @@
       for (const btn of document.querySelectorAll('.patches'))
         btn.onclick = () => {
           returnTo = mode;
+          bookPage =
+            game.unlocks.length && mode === 'endCard'
+              ? floor(kits.find((k) => k.name === game.unlocks.at(-1)).index / pageSize)
+              : floor((nextKit()?.index ?? (animals.find((k) => !sewn(k)) || style()).index) / pageSize);
           collection();
           cards('closet');
         };
-      $('done').onclick = () => cards(returnTo);
+      for (const [i, tab] of [...$('pages').children].entries()) {
+        tab.onclick = () => {
+          bookPage = i;
+          collection();
+        };
+      }
+      for (const btn of document.querySelectorAll('.levels')) {
+        btn.onclick = () => {
+          returnTo = mode;
+          levelMenu();
+          cards('levels');
+        };
+      }
+      $('done').onclick = $('backToCard').onclick = () => cards(returnTo);
       cv.addEventListener('pointerdown', (e) => {
         if (e.isPrimary && e.button === 0 && mode === 'play') {
           e.preventDefault();
@@ -2413,7 +3242,7 @@
       addEventListener('keydown', (e) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;
         const k = e.code;
-        if (mode === 'closet') {
+        if (mode === 'closet' || mode === 'levels') {
           if (k === 'Escape') cards(returnTo);
           return;
         }
