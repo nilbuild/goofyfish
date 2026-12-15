@@ -56,6 +56,15 @@ const allGames: Game[] = [
     controls: 'hold',
   },
   {
+    slug: 'bubbles',
+    name: 'Bubble Bonk',
+    tagline: 'Split the big bubbles, pop the little ones',
+    description:
+      'Steer your paddle under bouncing bubbles. Catch the halves as they split, watch for pink bubbles and chase perfect streaks across 20 rooms and endless remixes.',
+    addedAt: '2026-12-15',
+    controls: 'steer',
+  },
+  {
     slug: 'snowball',
     name: 'Snowball Panic',
     tagline: 'Roll up the puffs, bounce off walls and start a snowball chain',
