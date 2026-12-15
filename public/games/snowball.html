@@ -492,6 +492,7 @@
       }
       #overlay:has(#startCard.show),
       #overlay:has(#levelsCard.show),
+      #overlay:has(#pauseCard.show),
       #overlay:has(#winCard.show),
       #overlay:has(#endCard.show) {
         background: rgba(239, 244, 248, 0.73);
@@ -760,6 +761,18 @@
         .actions .kbd-only {
           display: none;
         }
+      }
+      #pauseCard {
+        width: min(346px, 100%);
+        padding-block: 28px 14px;
+      }
+      #where {
+        margin: 6px 0 24px;
+        font-size: 16px;
+      }
+      #quit {
+        margin-top: 12px;
+        color: #555b62;
       }
       #winCard {
         width: min(350px, 100%);
@@ -1060,12 +1073,6 @@
       <section class="panel card" id="pauseCard">
         <h2>Snow break</h2>
         <div id="where" class="foot"></div>
-        <div class="keys" id="remind"></div>
-        <div class="foot" id="moveTip"></div>
-        <p class="tag">Jump twice to climb. Hold to pack a bigger roll.</p>
-        <p class="foot">
-          Earn a star for clearing the hill, one for collecting the gold star and one for going unharmed.
-        </p>
         <div class="actions">
           <button class="btn primary" id="resume">Resume <kbd class="kbd-only">Space</kbd></button
           ><button class="btn ghost openLevels" aria-label="Levels" title="Levels"></button>
@@ -1596,6 +1603,7 @@
       // p = puff, j = jumper, h = helmet, s = sneezer, f = flyer, K/Q/Y = bosses.
       // d = skater, b = berry (splits into m = minis), g = golden puff.
       // v = cave bat, r = tin can, u = pufferfish, t = storm cloud. Uppercase variants are bosses.
+      // k = penguin, a = tree frog, w = shy ghost, c = snap crab.
       // A + marks puffs that arrive in a second wave.
       // Each hill ends with the star ledge index and its short introduction.
       const hills = [
@@ -1615,7 +1623,7 @@
           'pd',
           [
             [24, 271, 0.94, 'p'],
-            [366, 746, 1.29, 'pp'],
+            [366, 746, 1.29, 'kp'],
             [816, 944, 1.86, ''],
             [463, 813, 2.37, 'jp'],
             [153, 363, 2.93, 'p'],
@@ -1629,19 +1637,19 @@
           [
             [55, 216, 1.1, 'p', 'spring'],
             [430, 927, 0.93, 'jp'],
-            [230, 526, 1.95, 'pj'],
+            [230, 526, 1.95, 'pa'],
             [624, 747, 2.25, ''],
             [802, 945, 2.97, 'j'],
             [34, 167, 2.78, ''],
           ],
           5,
-          'Springs launch you and your snowballs!',
+          'Frogs leap between ledges. Catch them as they land!',
         ],
         [
           'Hat Trick',
           'hp',
           [
-            [104, 849, 1.03, 'pph'],
+            [104, 849, 1.03, 'kph'],
             [0, 172, 2.33, 'j'],
             [678, 952, 1.96, 'hp'],
             [460, 587, 2.27, ''],
@@ -1665,8 +1673,8 @@
           'Berry Lift',
           'bp',
           [
-            [0, 196, 1, 'j'],
-            [602, 934, 1.2, 'ph', 'move'],
+            [0, 196, 1, 'a'],
+            [602, 934, 1.2, 'kh', 'move'],
             [284, 451, 1.83, 'b', 'lift'],
             [4, 177, 2.36, 'p'],
             [523, 655, 2.94, ''],
@@ -1681,7 +1689,7 @@
           [
             [35, 151, 0.91, ''],
             [296, 823, 1.08, 'dp', 'move'],
-            [20, 279, 1.99, '+s'],
+            [20, 279, 1.99, '+k'],
             [785, 929, 2.4, '+s'],
             [201, 644, 2.97, '+hp'],
           ],
@@ -1690,10 +1698,10 @@
         ],
         [
           'Cloud Nine',
-          'hpp',
+          'hkp',
           [
             [14, 196, 0.94, 'j', 'spring'],
-            [302, 760, 1.22, 'phj'],
+            [302, 760, 1.22, 'pha'],
             [824, 953, 1.84, ''],
             [553, 765, 2.37, 'f'],
             [67, 268, 2.93, 's'],
@@ -1710,7 +1718,7 @@
             [88, 296, 1.13, 'h', 'move'],
             [667, 893, 0.96, 'b', 'move'],
             [389, 563, 1.6, '', 'lift'],
-            [49, 357, 2.25, 'fs'],
+            [49, 357, 2.25, 'fk'],
             [628, 781, 2.1, 's'],
             [416, 588, 3.07, 'h'],
             [834, 948, 2.99, ''],
@@ -1732,7 +1740,7 @@
         ],
         [
           'Split Scoop',
-          'djs',
+          'kjd',
           [
             [34, 220, 0.9, 'b'],
             [537, 888, 1.11, 'b', 'move'],
@@ -1742,11 +1750,11 @@
             [765, 946, 3, 's'],
           ],
           4,
-          'Send a snowball through the purple gate.',
+          'Hit a penguin to send your roll speeding through the pack!',
         ],
         [
           'Pinball Peak',
-          'hjp',
+          'hka',
           [
             [0, 194, 1.1, 's'],
             [410, 553, 0.9, 'd', 'spring'],
@@ -1754,7 +1762,7 @@
             [131, 332, 1.99, 'fh', 'move'],
             [667, 831, 2.15, 'b', 'move'],
             [14, 137, 3, ''],
-            [345, 632, 3, 'sd'],
+            [345, 632, 3, 'fd'],
             [851, 945, 3.03, ''],
           ],
           6,
@@ -1762,28 +1770,28 @@
         ],
         [
           'Over the Moon',
-          'fhs',
+          'fhw',
           [
             [232, 719, 0.98, 'bhd', 'move'],
             [0, 122, 1.51, '', 'spring'],
             [183, 369, 2, 's'],
             [790, 933, 2, 'f'],
-            [440, 679, 2.86, 'dj', 'move'],
+            [440, 679, 2.86, 'ak', 'move'],
             [12, 121, 3.12, ''],
           ],
           3,
-          'Low gravity! Float between the lifts.',
+          'Look at a ghost to stop it creeping up on you.',
         ],
         [
           'Brain Freeze',
-          'dsj',
+          'dkj',
           [
             [7, 321, 1.17, 'hs'],
             [450, 776, 0.93, 'bf'],
             [836, 952, 1.64, ''],
             [368, 712, 2.02, '+sf', 'move'],
             [72, 237, 3, '+g'],
-            [690, 939, 3, '+sd'],
+            [690, 939, 3, '+aw'],
             [285, 417, 2.94, ''],
           ],
           5,
@@ -1793,7 +1801,7 @@
           'The Big Chill',
           'Y',
           [
-            [5, 192, 1.19, 'j', 'spring'],
+            [5, 192, 1.19, 'k', 'spring'],
             [676, 953, 1.11, 'd', 'spring'],
             [294, 533, 2.21, 's', 'move'],
             [731, 853, 2.67, ''],
@@ -1804,7 +1812,7 @@
         // Crystal Hollow. Fragile ledges drop the player and rolls, then grow back.
         [
           'Echo Entrance',
-          'hdj',
+          'hkw',
           [
             [43, 394, 1.15, 'v'],
             [433, 555, 1.4, '', 'glass'],
@@ -1819,14 +1827,14 @@
         ],
         [
           'Thin Ice',
-          'bds',
+          'bdw',
           [
             [4, 148, 0.93, 'd'],
             [213, 376, 1.35, '', 'glass'],
             [443, 586, 1.66, '', 'glass'],
             [663, 914, 1, 'v'],
             [26, 302, 2.46, 'vh'],
-            [657, 905, 2.02, 'dj'],
+            [657, 905, 2.02, 'ka'],
             [379, 563, 3.06, 's'],
             [774, 934, 3.11, '', 'glass'],
           ],
@@ -1835,12 +1843,12 @@
         ],
         [
           'Bat Ballet',
-          'shd',
+          'ahd',
           [
             [0, 164, 1.12, 'v', 'spring'],
             [761, 922, 0.98, 'v', 'spring'],
             [127, 798, 2.08, '+vhv'],
-            [0, 203, 3.02, '+s'],
+            [0, 203, 3.02, '+w'],
             [313, 463, 3.1, '', 'glass'],
             [613, 945, 3.16, '+d'],
           ],
@@ -1849,7 +1857,7 @@
         ],
         [
           'Cut Glass',
-          'sdv',
+          'kdv',
           [
             [49, 252, 1.13, 'b', 'move'],
             [416, 560, 0.94, '', 'glass'],
@@ -1857,15 +1865,15 @@
             [12, 130, 2.33, '', 'glass'],
             [324, 620, 2.02, 'ds'],
             [801, 942, 2.1, '', 'glass'],
-            [177, 371, 3.03, 'vs'],
+            [177, 371, 3.03, 'vw'],
             [639, 786, 2.97, 'h'],
           ],
           7,
-          'Use the lifts to reach the upper roosts.',
+          'Use the moving ledges to reach the roosts.',
         ],
         [
           'Count Flap',
-          'd',
+          'k',
           [
             [8, 219, 1.15, 'v', 'spring'],
             [312, 510, 1.55, '', 'glass'],
@@ -1882,9 +1890,9 @@
           'Biscuit Works',
           'rdh',
           [
-            [11, 332, 0.95, 'bs', 'right'],
+            [11, 332, 0.95, 'bk', 'right'],
             [486, 950, 1.22, 'r', 'left'],
-            [78, 437, 2.08, 'dv', 'move'],
+            [78, 437, 2.08, 'da', 'move'],
             [561, 941, 2.21, '', 'bridge'],
             [5, 179, 2.98, 's'],
             [512, 706, 3.14, 'h'],
@@ -1894,25 +1902,25 @@
         ],
         [
           'Rush Delivery',
-          'rsu',
+          'rkd',
           [
             [13, 265, 1, 'h', 'right'],
             [400, 541, 1.13, '', 'spring'],
             [694, 916, 1.36, 'bv', 'left'],
-            [36, 375, 1.93, '+rd', 'left'],
+            [36, 375, 1.93, '+rk', 'left'],
             [578, 952, 2.36, '+hs', 'right'],
             [25, 144, 3, ''],
-            [248, 456, 2.93, '+v', 'move'],
+            [248, 456, 2.93, '+a', 'move'],
           ],
           6,
-          'Two shifts! Ride the belts to keep up with the cans.',
+          'Roll a penguin down the belt to smash through tin cans!',
         ],
         [
           'Jam Sandwich',
-          'srd',
+          'krd',
           [
-            [107, 857, 1, 'rvs', 'right'],
-            [6, 178, 1.93, 'u'],
+            [107, 857, 1, 'rak', 'right'],
+            [6, 178, 1.93, 'w'],
             [343, 600, 2, '', 'glass'],
             [781, 944, 2.1, 'v'],
             [120, 847, 3, 'srr', 'left'],
@@ -1922,15 +1930,15 @@
         ],
         [
           'Night Shift',
-          'dv',
+          'dk',
           [
             [0, 161, 1.19, 'r', 'lift'],
             [285, 417, 1.16, 'b', 'spring'],
             [576, 939, 1.02, 's', 'move'],
             [18, 255, 2.39, '+rh', 'left'],
-            [388, 671, 2.03, '+vs', 'right'],
+            [388, 671, 2.03, '+va', 'right'],
             [762, 954, 2.16, '', 'bridge'],
-            [226, 366, 3.2, '+d'],
+            [226, 366, 3.2, '+w'],
             [430, 605, 3.1, '', 'glass'],
             [693, 946, 3.12, '+r'],
           ],
@@ -1943,7 +1951,7 @@
           [
             [19, 327, 1.17, 'r', 'left'],
             [623, 946, 1.17, 'v', 'right'],
-            [347, 562, 2.07, 's', 'lift'],
+            [347, 562, 2.07, 'k', 'lift'],
             [38, 213, 2.54, '', 'spring'],
             [710, 932, 2.55, '', 'spring'],
           ],
@@ -1954,41 +1962,41 @@
         // Bubble Bay. Vents send the player and loose snow straight up.
         [
           'Bubble Bay',
-          'udr',
+          'cka',
           [
             [8, 208, 1.04, 'b'],
             [292, 421, 0.89, '', 'vent'],
             [612, 939, 1.41, 'u'],
-            [56, 424, 2.11, 'sv'],
-            [548, 887, 2.43, 'dh'],
-            [174, 389, 3.11, 'u', 'move'],
+            [56, 424, 2.11, 'cv'],
+            [548, 887, 2.43, 'kh'],
+            [174, 389, 3.11, 'w', 'move'],
           ],
           5,
-          'Ride the bubbles. Pop red pearls with snow.',
+          'Jump when a crab lifts its golden claw!',
         ],
         [
           'Pearl Divers',
-          'rsu',
+          'cwu',
           [
             [30, 159, 1.1, '', 'vent'],
-            [262, 704, 0.95, 'sv', 'left'],
+            [262, 704, 0.95, 'av', 'left'],
             [799, 932, 1.51, '', 'vent'],
-            [107, 646, 2, '+urs'],
-            [0, 226, 3, '+sr'],
+            [107, 646, 2, '+udc'],
+            [0, 226, 3, '+ar'],
             [301, 482, 2.97, '', 'glass'],
-            [621, 909, 2.82, '+uv'],
+            [621, 909, 2.82, '+cv'],
           ],
           4,
-          'Pearls bounce off the floor. Clear a path with a roll.',
+          'Roll through a pink pearl to pop it.',
         ],
         [
           'Riptide',
-          'sdu',
+          'adc',
           [
             [83, 323, 0.92, 'rv', 'move'],
             [524, 911, 1.03, 'ub', 'move'],
             [11, 156, 1.98, '', 'vent'],
-            [243, 645, 1.97, 'ds', 'left'],
+            [243, 645, 1.97, 'ck', 'left'],
             [733, 933, 2.35, '', 'vent'],
             [150, 626, 3.02, 'vf', 'right'],
             [807, 941, 3.22, ''],
@@ -1998,17 +2006,17 @@
         ],
         [
           'Sunken Arcade',
-          'rvs',
+          'rck',
           [
             [4, 165, 1.11, 'u', 'spring'],
             [235, 358, 0.94, '', 'vent'],
             [451, 687, 1.28, 'b'],
             [803, 949, 0.91, '', 'spring'],
-            [82, 334, 2.13, '+ru', 'right'],
+            [82, 334, 2.13, '+rc', 'right'],
             [409, 576, 2.25, '', 'bridge'],
             [715, 935, 2.01, '+hd', 'left'],
-            [20, 156, 3.08, '+s'],
-            [304, 474, 3.17, '+v', 'move'],
+            [20, 156, 3.08, '+a'],
+            [304, 474, 3.17, '+w', 'move'],
             [658, 801, 2.96, '+u'],
           ],
           7,
@@ -2016,13 +2024,13 @@
         ],
         [
           'Captain Bloat',
-          'rh',
+          'ck',
           [
             [11, 160, 1.19, '', 'vent'],
             [759, 959, 1.27, '', 'vent'],
             [266, 623, 1.73, 'U', 'bridge'],
             [95, 308, 2.84, 'v'],
-            [705, 862, 2.56, 's'],
+            [705, 862, 2.56, 'a'],
           ],
           2,
           'Pop the Captain’s bouncing pearls between volleys.',
@@ -2031,12 +2039,12 @@
         // Storm Gardens. Wind changes direction, but only carries you in the air.
         [
           'Thunder Garden',
-          'rsu',
+          'cka',
           [
-            [0, 163, 1.14, 'u', 'right'],
+            [0, 163, 1.14, 'w', 'right'],
             [321, 916, 0.92, 'rb', 'left'],
             [80, 409, 2.12, 'tv', 'move'],
-            [15, 221, 3.12, 's'],
+            [15, 221, 3.12, 'f'],
             [584, 748, 2.13, 'r', 'lift'],
             [809, 934, 3.04, ''],
           ],
@@ -2045,13 +2053,13 @@
         ],
         [
           'Cloud Hoppers',
-          'tru',
+          'twa',
           [
             [21, 176, 1.05, 'v', 'spring'],
             [313, 484, 1.34, '', 'glass'],
-            [580, 894, 0.99, 'us', 'spring'],
+            [580, 894, 0.99, 'ck', 'spring'],
             [10, 259, 2.12, '+ht', 'move'],
-            [684, 932, 2.02, '+rs', 'move'],
+            [684, 932, 2.02, '+aw', 'move'],
             [395, 504, 2.26, ''],
             [78, 361, 3.14, '+vb', 'right'],
             [468, 772, 3.11, '', 'bridge'],
@@ -2061,13 +2069,13 @@
         ],
         [
           'Eye of the Storm',
-          'dur',
+          'dwr',
           [
             [95, 872, 0.96, 'rth', 'left'],
             [12, 170, 2.19, '', 'vent'],
-            [369, 584, 2.23, 'sv', 'lift'],
+            [369, 584, 2.23, 'ka', 'lift'],
             [752, 947, 2.06, '', 'vent'],
-            [57, 331, 3.09, 'u', 'right'],
+            [57, 331, 3.09, 'c', 'right'],
             [636, 900, 2.95, 't', 'left'],
           ],
           2,
@@ -2075,16 +2083,16 @@
         ],
         [
           'Last Light',
-          'uvs',
+          'avc',
           [
             [8, 273, 0.95, 'tr', 'right'],
             [331, 461, 1.17, '', 'vent'],
             [552, 746, 0.89, 'bd', 'left'],
             [819, 957, 1.35, '', 'glass'],
-            [91, 332, 2.02, '+ru', 'move'],
+            [91, 332, 2.02, '+rc', 'move'],
             [518, 723, 1.99, '+tv', 'move'],
             [828, 933, 2.29, ''],
-            [14, 155, 3.12, '+s'],
+            [14, 155, 3.12, '+w'],
             [275, 509, 3.09, '', 'bridge'],
             [630, 875, 3.09, '+hr'],
           ],
@@ -2093,13 +2101,13 @@
         ],
         [
           'Storm King',
-          'rud',
+          'ckd',
           [
             [0, 159, 1.09, '', 'vent'],
             [774, 928, 1.26, '', 'vent'],
             [228, 726, 1.92, 'T', 'bridge'],
             [80, 271, 2.86, 'v', 'right'],
-            [707, 943, 2.93, 's', 'left'],
+            [707, 943, 2.93, 'w', 'left'],
           ],
           2,
           'Watch for twin lightning strikes at half health!',
@@ -2130,7 +2138,7 @@
         const special = ['v', 'r', 'u', 't'][region - 3];
         const feature = ['glass', pick(['left', 'right']), 'vent', 'spring'][region - 3];
         const boss = extra % 5 === 0;
-        const pack = () => pick(['ht', 'vs', 'rb', 'ud', 'dh', 'rv', 'ts', 'bh']);
+        const pack = () => pick(['ha', 'vk', 'rb', 'ac', 'dw', 'rv', 'kc', 'bh']);
         const layout = [];
         const side = random() < 0.5;
         for (let row = 1; row <= 3; row++) {
@@ -2146,7 +2154,7 @@
               leftEdge,
               W - floor(random() * 163) - 28,
               row + rise * 0.6,
-              wave + pack() + (boss ? '' : special),
+              wave + pack() + (boss ? '' : pick(['w', 'a', 'k'])),
               pick(['left', 'right']),
             ]);
           } else if (shape > 0.65) {
@@ -2170,7 +2178,7 @@
               left ? 215 + gap : 19,
               left ? 941 : 745 - gap,
               row - rise,
-              wave + pack() + (boss ? '' : pick(['r', 't', 'u'])),
+              wave + pack() + (boss ? '' : pick(['r', 'c', 'w'])),
               pick(['left', 'right', 'move']),
             ];
             layout.push(pad, span);
@@ -2181,7 +2189,7 @@
                 17,
                 split - gap / 2,
                 row + rise,
-                wave + (boss ? 'd' : pick(['td', 'hs', 'vs', 'vr', 'ru', 'uv'])),
+                wave + (boss ? 'd' : pick(['td', 'ha', 'vs', 'vr', 'rk', 'cv'])),
                 pick(['left', 'spring']),
               ],
               [split + gap / 2, 943, lift ? row : row - rise, wave + (boss ? 'h' : pack()), lift ? 'lift' : 'right'],
@@ -2190,11 +2198,11 @@
         }
         // Keep fragile pads clear because they can vanish under the player.
         if (!boss && !layout[0][3]) {
-          if (layout[0][4] !== 'glass') layout[0][3] = pick(['u', 'r', 's', 't']);
+          if (layout[0][4] !== 'glass') layout[0][3] = pick(['a', 'r', 'c', 'k']);
           else layout[1][3] += 't';
         }
         const chief = special.toUpperCase();
-        const ground = boss ? chief : special + pick(['ts', 'ru', 'tv', 'ud']) + pick(['r', 's', 'd']);
+        const ground = boss ? chief : special + pick(['ka', 'rc', 'hv', 'wd']) + pick(['k', 'h', 'd']);
         const title = boss
           ? hills[(region + 1) * 5 - 1][0]
           : pick(['Wild', 'Secret', 'Lost', 'Midnight', 'Frozen', 'High', 'Hidden', 'Misty']) +
@@ -2239,8 +2247,23 @@
           maxHp: hp,
           age: g.random() * 3,
           speed:
-            ({ s: 31, h: 46, f: 92, b: 40, m: 67, g: 114, d: 52, v: 94, r: 63, u: 42, t: 56 }[kind] ??
-              54 + g.random() * 18) * g.speed,
+            ({
+              a: 34,
+              c: 49,
+              k: 62,
+              w: 55,
+              s: 31,
+              h: 46,
+              f: 92,
+              b: 40,
+              m: 67,
+              g: 114,
+              d: 52,
+              v: 94,
+              r: 63,
+              u: 42,
+              t: 56,
+            }[kind] ?? 54 + g.random() * 18) * g.speed,
           dash: 0,
           delay: 1.2 + 1.6 * g.random(),
           flash: 0,
@@ -2693,6 +2716,14 @@
           note(233, 82, 0.22, 0.087, 0, 'triangle');
           puff();
         } else {
+          if (e.kind === 'k') {
+            // A penguin turns even a tap into a fast roll that breaks through armour.
+            b.skid = true;
+            b.vx = sign(b.vx) * 790;
+            b.power = 3;
+            b.life = max(1.35, b.life);
+            note(342, 740, 0.22, 0.046);
+          }
           b.chain++;
           g.maxChain = max(b.chain, g.maxChain);
           const score = boss ? 1200 : 100 * min(b.chain, 8);
@@ -2789,7 +2820,7 @@
       function toss(e, target, spread = 0) {
         const a = Math.atan2(target.y - 36 - e.y, target.x - e.x) + spread;
         const v = 164 + g.speed * 48;
-        g.bad.push({ x: e.x, y: e.y, vx: cos(a) * v, vy: sin(a) * v, t: 4.85, r: 9, fall: false });
+        g.bad.push({ x: e.x, y: e.y, vx: cos(a) * v, vy: sin(a) * v, t: 4.85, r: 9, gust: true });
         note(345, 125, 0.17, 0.047, 0, 'triangle');
       }
       function rain(x) {
@@ -2799,7 +2830,16 @@
         const angle = Math.atan2(g.player.y - 34 - e.y, g.player.x - e.x);
         for (let i = 0; i < count; i++) {
           const a = angle + (i - (count - 1) / 2) * 0.48;
-          g.bad.push({ x: e.x, y: e.y, vx: cos(a) * 230, vy: sin(a) * 230, t: 4.1, r: 11, pearl: true, bounces: 2 });
+          g.bad.push({
+            x: e.x,
+            y: e.y,
+            vx: cos(a) * 230,
+            vy: sin(a) * 230,
+            t: 4.1,
+            r: 11,
+            pearl: true,
+            bounces: count === 1 ? 1 : 2,
+          });
         }
         note(410, 810, 0.12, 0.04);
       }
@@ -2855,13 +2895,71 @@
           e.dash = 1;
           e.chargeDir = e.x < 90 ? 1 : e.x > W - 90 ? -1 : e.dir;
           note(195, 360, 0.25, 0.07);
-        } else if (e.kind === 'U') pearls(e, rage ? 5 : 3);
+        } else if (e.kind === 'U') pearls(e, rage ? 3 : 2);
         else {
           lightning(target.x);
           if (rage) lightning(target.x + (target.x < W / 2 ? 164 : -164));
           toss(e, target);
         }
       }
+      // A crouch locks the destination. The frog then follows a single arc to that ledge.
+      function frog(e, dt) {
+        if (e.leap) {
+          const l = e.leap;
+          l.t = min(1, l.t + dt / l.duration);
+          e.x = lerp(l.x, l.to.l + l.offset, l.t);
+          e.y = lerp(l.y, l.to.y - e.r, l.t) - 4 * l.height * l.t * (1 - l.t);
+          if (l.t === 1) {
+            e.p = l.to;
+            e.leap = null;
+            e.delay = 1.28 + g.random() * 0.8;
+            e.vy = 0;
+            particles(e.x, e.p.y, 3, '#d4ecab');
+          }
+          return;
+        }
+        e.x = clamp(e.x + e.p.dx, e.p.l + e.r, e.p.r - e.r);
+        e.y = e.p.y - e.r;
+        if (e.delay > 0) return;
+        if (!e.destination) {
+          let best = Infinity;
+          for (const p of g.plats) {
+            if (p === e.p || p.type === 'glass' || p.type === 'bridge' || abs(p.y - e.p.y) > 210) continue;
+            const left = max(p.l + 28, e.x - 385),
+              right = min(p.r - 28, e.x + 385);
+            if (left > right) continue;
+            const x = clamp(g.player.x, left, right);
+            const score = abs(g.player.x - x) + abs(g.player.y - p.y) + g.random() * 80;
+            if (score < best) {
+              best = score;
+              e.destination = { to: p, offset: x - p.l };
+              e.dir = sign(x - e.x) || e.dir;
+            }
+          }
+          // On an isolated perch, hop across it until a moving neighbour comes in range.
+          if (!e.destination) {
+            const offset = clamp(g.player.x - e.p.l, 24, e.p.width - 24);
+            e.destination = { to: e.p, offset };
+            e.dir = sign(e.p.l + offset - e.x) || e.dir;
+          }
+          e.wind = e.delay = 0.47;
+        } else {
+          const { to, offset } = e.destination;
+          e.leap = {
+            to,
+            offset,
+            x: e.x,
+            y: e.y,
+            t: 0,
+            duration: 0.65 + abs(to.l + offset - e.x) / 1400,
+            height: min(112, min(e.y, to.y - e.r) - 38),
+          };
+          e.destination = null;
+          note(215, 530, 0.12, 0.028, 0, 'triangle');
+        }
+      }
+      // Use the same reach for the drawn pincer and its contact test.
+      const clawReach = (e) => (e.snap > 0 ? 62 * sin((PI * e.snap) / 0.4) : 0);
       function patrol(e, dt) {
         const { p, kind } = e,
           boss = isBoss(e);
@@ -2874,7 +2972,18 @@
         else {
           e.delay -= dt;
           e.wind = max(0, e.wind - dt);
-          if (boss && 'VRUT'.includes(kind)) champion(e, dt);
+          if (kind === 'a') frog(e, dt);
+          else if (kind === 'w') {
+            // Shy ghosts follow the player between floors, but stop when watched.
+            e.dir = sign(dx) || e.dir;
+            e.shy = target.dir * dx <= 0;
+            if (!e.shy && e.delay <= 0) {
+              const dy = target.y - 36 - e.y;
+              const step = min(1, (e.speed * dt) / max(1, hypot(dx, dy)));
+              e.x += dx * step;
+              e.y += dy * step;
+            }
+          } else if (boss && 'VRUT'.includes(kind)) champion(e, dt);
           else if (boss) {
             const rage = e.hp <= e.maxHp * 0.5;
             if (kind === 'Q') {
@@ -2917,6 +3026,21 @@
               }
             }
           } else {
+            if (kind === 'c') {
+              e.snap = max(0, (e.snap || 0) - dt);
+              if (e.delay <= 0) {
+                if (e.ready) {
+                  e.ready = false;
+                  e.snap = 0.4;
+                  e.delay = 1.7;
+                  note(355, 110, 0.1, 0.04, 0, 'triangle');
+                } else if (abs(dx) < 142 && abs(target.y - p.y) < 55) {
+                  e.dir = sign(dx) || e.dir;
+                  e.ready = true;
+                  e.wind = e.delay = 0.54;
+                }
+              }
+            }
             if (kind === 'd') {
               e.dash = max(0, e.dash - dt);
               if (e.delay <= 0) {
@@ -2945,9 +3069,9 @@
                 e.wind = e.delay = 0.59;
               } else {
                 e.ready = false;
-                if (kind === 'u') pearls(e, 2);
+                if (kind === 'u') pearls(e, 1);
                 else lightning(target.x);
-                e.delay = kind === 't' ? 3.25 : 2.85;
+                e.delay = kind === 't' ? 3.25 : 3.65;
               }
             }
             if (kind === 's' && e.delay <= 0) {
@@ -2981,7 +3105,8 @@
                 e.vy = 0;
               }
             }
-            const speed = e.wind ? 0 : e.dash ? min(465, e.speed * 6) : e.speed * (e.vy ? 1.85 : 1) * (g.hot ? 1.4 : 1);
+            const speed =
+              e.wind || e.snap ? 0 : e.dash ? min(465, e.speed * 6) : e.speed * (e.vy ? 1.85 : 1) * (g.hot ? 1.4 : 1);
             e.x += p.dx + e.dir * speed * dt;
             if (e.x < p.l + e.r || e.x > p.r - e.r) {
               e.dash = 0;
@@ -2990,6 +3115,9 @@
             }
           }
         }
+      }
+      function walking(e) {
+        return !isBoss(e) && !e.dash && !e.wind && !e.snap && !e.vy && !e.leap && !'fvtw'.includes(e.kind);
       }
       function fx(dt) {
         for (const b of g.bits) {
@@ -3076,7 +3204,6 @@
         if (!g.chill && g.age >= g.nextFlurry && g.age < g.par - 1) {
           if (g.endless) lightning(g.player.x);
           else rain(g.player.x);
-          if (g.n >= 26) rain(g.player.x + (g.player.x < 480 ? 182 : -182));
           if (g.endless) rain(g.player.x + (g.player.x < 480 ? 360 : -360));
           g.nextFlurry += max(2.55, 5.25 - (g.n - 16) * 0.12);
         }
@@ -3124,9 +3251,9 @@
         player(g.player, BOT ? bot(g.player, dt) : readControls(g.player), dt);
         g.chill = max(0, g.chill - dt);
         for (const e of g.mobs) {
-          if (e.p.dy) e.y += e.p.dy;
+          if (e.p.dy && !e.leap && e.kind !== 'w') e.y += e.p.dy;
           if (g.chill) {
-            e.x += e.p.dx;
+            if (!e.leap && e.kind !== 'w') e.x += e.p.dx;
             e.hurt = max(0, e.hurt - dt);
             e.flash = max(0, e.flash - dt);
           } else patrol(e, dt);
@@ -3134,10 +3261,10 @@
         // Neighbouring walkers turn away from one another instead of merging.
         for (let i = 0; i < g.mobs.length; i++) {
           const a = g.mobs[i];
-          if (g.chill || isBoss(a) || a.dash || a.wind || a.vy || 'fvt'.includes(a.kind)) continue;
+          if (g.chill || !walking(a)) continue;
           for (let j = i + 1; j < g.mobs.length; j++) {
             const b = g.mobs[j];
-            if (a.p !== b.p || isBoss(b) || b.dash || b.wind || b.vy || 'fvt'.includes(b.kind)) continue;
+            if (a.p !== b.p || !walking(b)) continue;
             const [l, r] = a.x < b.x ? [a, b] : [b, a];
             const overlap = l.r + r.r + 2 - (r.x - l.x);
             if (overlap <= 0) continue;
@@ -3188,6 +3315,9 @@
                 particles(h.x, h.y, 6);
                 e.stun = 0.32;
               } else hit(h, sign(h.x - e.x) || 1);
+            } else if (e.snap && abs(body.y - e.y) < 34) {
+              const ahead = (h.x - e.x) * e.dir;
+              if (ahead > 0 && ahead < 43 + clawReach(e)) hit(h, e.dir);
             }
           }
           for (const a of g.bad)
@@ -3204,6 +3334,10 @@
         teal = '#6ed7bf',
         plum = '#b8a6fb';
       const paints = {
+        a: '#a9e667',
+        c: '#ff8060',
+        k: '#455483',
+        w: '#d4c2ff',
         p: coral,
         j: blue,
         h: teal,
@@ -3397,7 +3531,115 @@
           label('!', e.x, y + 1, 17, WHITE, 1);
         }
       }
+      function penguinFace(dir, blink) {
+        oval(0, 0, 15.5, 12, WHITE, INK, 1.8);
+        eyes(0, -2, dir, blink);
+        path([-6, 6, 0, 4, 7, 6, 0, 11], INK, 1.65, '#ffb735');
+      }
+      function critterArt(e, t) {
+        const { kind, dir, x, y } = e;
+        const color = e.flash > 0 ? WHITE : paints[kind];
+        const blink = e.stun > 0;
+        const bob = sin(t * 12);
+        push(x, y);
+        if (kind === 'k') {
+          // Rock over alternating webbed feet.
+          for (const side of [-1, 1]) {
+            oval(side * 9 + dir * 2, 18 - 1.6 * (1 + side * bob), 8, 3.8, '#ffb735', INK, 1.8);
+          }
+          ctx.rotate(0.14 * bob);
+          for (const side of [-1, 1]) {
+            push(side * 17, 4, side * (0.53 + bob * 0.36));
+            oval(0, 0, 5, 11, color, INK, 2);
+            pop();
+          }
+          ctx.beginPath();
+          ctx.moveTo(-18, 6);
+          ctx.bezierCurveTo(-19, -32, 19, -32, 18, 6);
+          ctx.bezierCurveTo(20, 24, -20, 24, -18, 6);
+          finish(color, INK, 2);
+          oval(0, 9, 11, 7, WHITE, null);
+          push(0, -4);
+          penguinFace(dir, blink);
+          pop();
+        } else if (kind === 'a') {
+          // Fold the hind legs under the chin, then kick out on takeoff.
+          const leap = e.leap ? sin(e.leap.t * PI) : 0;
+          if (e.wind) {
+            ctx.translate(0, 5);
+            ctx.scale(1.1, 0.74);
+          }
+          for (const d of [-1, 1]) {
+            push(d * 15 - dir * leap * 10, 11 + leap * 8, d * 0.48);
+            oval(0, 0, 7, 9, '#73c55e', INK, 1.9);
+            pop();
+            oval(d * 15 - dir * 15 * leap, 18 + 8 * leap, 8, 3, color, INK, 1.8);
+          }
+          oval(0, 3, 20, 14, color, INK, 2.1);
+          oval(0, 10, 13, 6, '#f6ffbd', null);
+          for (const d of [-1, 1]) {
+            oval(d * 10, -9, 10, 11, color, INK, 2);
+            oval(d * 10, -8, 7.4, 8.2, WHITE, INK, 1.5);
+            if (blink) line(d * 10 - 4, -8, d * 10 + 4, -8);
+            else oval(d * 10 + dir * 2, -8, 3.4, 4.2, INK, null);
+          }
+          ctx.beginPath();
+          ctx.moveTo(-10, 5);
+          ctx.quadraticCurveTo(0, 11 + leap * 4, 10, 5);
+          finish(null, INK, 2);
+        } else if (kind === 'w') {
+          ctx.translate(0, 2 * sin(t * 4));
+          ctx.beginPath();
+          ctx.moveTo(-19, 15);
+          ctx.lineTo(-18, -3);
+          ctx.bezierCurveTo(-18, -27, 18, -27, 18, -3);
+          ctx.lineTo(20, 17);
+          for (let i = 0; i < 3; i++) {
+            const u = 20 - 13 * i;
+            ctx.quadraticCurveTo(u - 3, 24 + 2 * bob, u - 7, 17);
+            ctx.quadraticCurveTo(u - 10, 11, u - 13, 17);
+          }
+          ctx.closePath();
+          finish(color, INK, 2.1);
+          eyes(0, -3, dir, blink);
+          oval(0, 9, 3.3, e.shy ? 1.5 : 4.3, INK, null);
+          for (const d of [-1, 1]) {
+            push(e.shy ? d * 12 : d * 19 + dir * 3, e.shy ? 5 : 6 + bob * 2, d * 0.63);
+            oval(0, 0, 5.7, 8, '#e9dfff', INK, 1.7);
+            pop();
+          }
+        } else {
+          for (const side of [-1, 1]) {
+            for (let i = 0; i < 2; i++) {
+              const u = side * (6 + 10 * i);
+              path([u, 10, u + side * 4, 15, u + side * 5, 19 + side * bob * 2], INK, 2.8);
+            }
+          }
+          oval(0, 5, 20, 12, color, INK, 2);
+          eyes(0, -6, dir, blink);
+          path([-5, 9, 0, 6, 5, 9], INK, 1.9);
+          for (const side of [-1, 1]) {
+            const active = side === dir;
+            const warn = active && e.wind;
+            const length = active ? clawReach(e) : 0;
+            const cx = side * (25 + length),
+              cy = warn ? -16 + 2 * bob : 2;
+            line(side * 16, 7, cx, cy, INK, 6);
+            line(side * 16, 7, cx, cy, color, 2.8);
+            push(cx, cy, side * (warn ? 0.4 : e.snap && active ? 1.55 : 0.77));
+            ctx.beginPath();
+            ctx.moveTo(0, warn ? 2 : -2);
+            ctx.lineTo(-6, -10);
+            ctx.bezierCurveTo(-20, 13, 20, 13, 6, -10);
+            ctx.closePath();
+            finish(warn ? GOLD : color, INK, 1.9);
+            pop();
+          }
+        }
+        pop();
+      }
       function puffArt(e, t) {
+        if ('kawc'.includes(e.kind)) return critterArt(e, t);
         if ('vrutVRUT'.includes(e.kind)) return creatureArt(e, t);
         const { x, y, kind: k, r, dir } = e;
         const c = e.flash > 0 ? WHITE : paints[k],
@@ -4030,8 +4272,17 @@
           oval(a.x - 3, a.y - 4, 3, 3, WHITE, null);
           return;
         }
-        oval(a.x, a.y, a.r, a.r, '#ee5b51', INK, 1.8);
-        oval(a.x - 2.5, a.y - 3, 2, 2, '#ffddd1', null);
+        // Reserve round, glossy shapes for pearls and collectible bubbles.
+        push(a.x, a.y, a.gust ? Math.atan2(a.vy, a.vx) : 0);
+        if (a.fall) {
+          path([-9, -6, -3, -12, 7, -10, 10, -4, 0, 13], INK, 1.8, '#ff8176');
+          line(-4, -6, -2, 1, WHITE, 2.4);
+        } else if (a.gust) {
+          path([-10, -8, 1, -8, 11, 0, 1, 8, -10, 8, -4, 0], INK, 1.8, coral);
+        } else {
+          path([-13, 10, -9, -4, -4, 0, 1, -12, 7, -2, 10, -5, 14, 10], INK, 1.8, coral);
+        }
+        pop();
       }
       function painted(txt, x, y, size, c = INK) {
         ctx.font = size + 'px "Balsamiq Sans"';
@@ -4094,7 +4345,12 @@
           const d = sign(b.vx);
           for (const i of [-1, 1])
             line(b.x - d * (b.r + 7), b.y + i * 6, b.x - d * (b.r + 17 + 4 * i), b.y + i * 6, '#7b8b99', 1.7);
-          snow(b.x, b.y, b.r, b.spin, b.chain > 0, b.roll);
+          snow(b.x, b.y, b.r, b.spin, b.chain > 0 && !b.skid, b.roll);
+          if (b.skid) {
+            push(b.x, b.y, -0.16 * d, b.r / 30);
+            penguinFace(d, false);
+            pop();
+          }
         }
         const h = g.player;
         shadow(h.x, h.y, 19);
@@ -4368,12 +4624,7 @@
           drawCover();
           $('record').hidden = !prefs.best && !totalStars();
         }
-        if (mode === 'pauseCard') {
-          $('where').textContent = 'Hill ' + g.n + ' · ' + g.name;
-          $('moveTip').textContent = touch.matches
-            ? 'Swipe down on ↑ to drop through a ledge'
-            : 'Press ↓ to drop through a ledge';
-        }
+        if (mode === 'pauseCard') $('where').textContent = 'Hill ' + g.n + ' · ' + g.name;
         if (mode === 'endCard') $('retry').textContent = 'Retry hill ' + selected;
       }
       function drawCover() {
@@ -4616,7 +4867,6 @@
       g = { random: mulberry(47), points: 0, lives: 3 };
       fitView();
       loadHill(1);
-      $('remind').innerHTML = $('keys').innerHTML;
       muteIcon();
       card('startCard');
       render();
