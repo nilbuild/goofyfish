@@ -2902,8 +2902,13 @@
           toss(e, target);
         }
       }
+      const frogCrouch = 0.47,
+        frogLanding = 0.16,
+        crabWindup = 0.54,
+        crabSnap = 0.4;
       // A crouch locks the destination. The frog then follows a single arc to that ledge.
       function frog(e, dt) {
+        if (e.land) e.land = max(0, e.land - dt);
         if (e.leap) {
           const l = e.leap;
           l.t = min(1, l.t + dt / l.duration);
@@ -2912,6 +2917,7 @@
           if (l.t === 1) {
             e.p = l.to;
             e.leap = null;
+            e.land = frogLanding;
             e.delay = 1.28 + g.random() * 0.8;
             e.vy = 0;
             particles(e.x, e.p.y, 3, '#d4ecab');
@@ -2942,7 +2948,7 @@
             e.destination = { to: e.p, offset };
             e.dir = sign(e.p.l + offset - e.x) || e.dir;
           }
-          e.wind = e.delay = 0.47;
+          e.wind = e.delay = frogCrouch;
         } else {
           const { to, offset } = e.destination;
           e.leap = {
@@ -2959,7 +2965,7 @@
         }
       }
       // Use the same reach for the drawn pincer and its contact test.
-      const clawReach = (e) => (e.snap > 0 ? 62 * sin((PI * e.snap) / 0.4) : 0);
+      const clawReach = (e) => (e.snap > 0 ? 62 * sin((PI * e.snap) / crabSnap) : 0);
       function patrol(e, dt) {
         const { p, kind } = e,
           boss = isBoss(e);
@@ -2977,6 +2983,8 @@
             // Shy ghosts follow the player between floors, but stop when watched.
             e.dir = sign(dx) || e.dir;
             e.shy = target.dir * dx <= 0;
+            // Stop immediately, then let the hands catch up with the gaze.
+            e.hide = lerp(e.hide ?? 0, Number(e.shy), 1 - Math.exp(-20 * dt));
             if (!e.shy && e.delay <= 0) {
               const dy = target.y - 36 - e.y;
               const step = min(1, (e.speed * dt) / max(1, hypot(dx, dy)));
@@ -3031,13 +3039,13 @@
               if (e.delay <= 0) {
                 if (e.ready) {
                   e.ready = false;
-                  e.snap = 0.4;
+                  e.snap = crabSnap;
                   e.delay = 1.7;
                   note(355, 110, 0.1, 0.04, 0, 'triangle');
                 } else if (abs(dx) < 142 && abs(target.y - p.y) < 55) {
                   e.dir = sign(dx) || e.dir;
                   e.ready = true;
-                  e.wind = e.delay = 0.54;
+                  e.wind = e.delay = crabWindup;
                 }
               }
             }
@@ -3531,64 +3539,87 @@
           label('!', e.x, y + 1, 17, WHITE, 1);
         }
       }
+      function cheeks(x, y) {
+        for (const d of [-1, 1]) oval(d * x, y, 3.1, 1.65, '#ff647480', null);
+      }
       function penguinFace(dir, blink) {
-        oval(0, 0, 15.5, 12, WHITE, INK, 1.8);
+        oval(0, 0, 15.5, 12, WHITE, INK, 1.5);
+        cheeks(10, 6);
         eyes(0, -2, dir, blink);
-        path([-6, 6, 0, 4, 7, 6, 0, 11], INK, 1.65, '#ffb735');
+        path([-6, 6, 0, 4, 6, 6, dir, 10], INK, 1.45, '#ffb735');
       }
       function critterArt(e, t) {
         const { kind, dir, x, y } = e;
         const color = e.flash > 0 ? WHITE : paints[kind];
         const blink = e.stun > 0;
-        const bob = sin(t * 12);
+        const still = motion.matches;
+        const bob = still ? 0 : sin(t * 12);
         push(x, y);
         if (kind === 'k') {
           // Rock over alternating webbed feet.
           for (const side of [-1, 1]) {
-            oval(side * 9 + dir * 2, 18 - 1.6 * (1 + side * bob), 8, 3.8, '#ffb735', INK, 1.8);
+            const step = max(0, side * bob);
+            oval(side * 10 + dir * (1 + step * 2), 18.2 - 3 * step, 7.6, 3.4, '#ffb735', INK, 1.8);
           }
-          ctx.rotate(0.14 * bob);
+          ctx.rotate(0.105 * bob);
           for (const side of [-1, 1]) {
-            push(side * 17, 4, side * (0.53 + bob * 0.36));
+            push(side * 17, 3, side * 0.61 + bob * 0.29);
             oval(0, 0, 5, 11, color, INK, 2);
             pop();
           }
           ctx.beginPath();
           ctx.moveTo(-18, 6);
           ctx.bezierCurveTo(-19, -32, 19, -32, 18, 6);
-          ctx.bezierCurveTo(20, 24, -20, 24, -18, 6);
+          ctx.bezierCurveTo(20, 22, -20, 22, -18, 6);
           finish(color, INK, 2);
-          oval(0, 9, 11, 7, WHITE, null);
+          oval(0, 9, 11, 6.5, '#d9eaff', null);
+          oval(0, 7, 10.7, 6, WHITE, null);
+          push(-6, -17, -0.5);
+          oval(0, 0, 3.2, 1.25, '#ffffff80', null);
+          pop();
           push(0, -4);
           penguinFace(dir, blink);
           pop();
         } else if (kind === 'a') {
           // Fold the hind legs under the chin, then kick out on takeoff.
           const leap = e.leap ? sin(e.leap.t * PI) : 0;
-          if (e.wind) {
-            ctx.translate(0, 5);
-            ctx.scale(1.1, 0.74);
-          }
+          const crouch = e.wind ? (still ? 1 : 1 - (e.wind / frogCrouch) ** 3) : 0;
+          const settle = !still && e.land ? sin((PI * e.land) / frogLanding) : 0;
           for (const d of [-1, 1]) {
-            push(d * 15 - dir * leap * 10, 11 + leap * 8, d * 0.48);
-            oval(0, 0, 7, 9, '#73c55e', INK, 1.9);
+            const footX = d * (15 + crouch * 2) - dir * leap * 15;
+            const footY = 18 + leap * 7;
+            // Keep the knee attached to the hip all the way through the kick.
+            const hip = d * 12;
+            const angle = Math.atan2(hip - footX, footY - 5);
+            push((hip + footX) / 2, (5 + footY) / 2, angle);
+            oval(0, 0, 7, 2 + hypot(footX - hip, footY - 5) / 2, '#74ca64', INK, 1.9);
             pop();
-            oval(d * 15 - dir * 15 * leap, 18 + 8 * leap, 8, 3, color, INK, 1.8);
+            oval(footX, footY, 7.5, 3, color, INK, 1.8);
           }
+          const fold = crouch + settle * 0.55;
+          ctx.translate(0, 4 * fold);
+          ctx.scale(1 + 0.05 * fold, 1 - 0.05 * fold);
           oval(0, 3, 20, 14, color, INK, 2.1);
           oval(0, 10, 13, 6, '#f6ffbd', null);
+          cheeks(14, 5);
           for (const d of [-1, 1]) {
             oval(d * 10, -9, 10, 11, color, INK, 2);
             oval(d * 10, -8, 7.4, 8.2, WHITE, INK, 1.5);
             if (blink) line(d * 10 - 4, -8, d * 10 + 4, -8);
-            else oval(d * 10 + dir * 2, -8, 3.4, 4.2, INK, null);
+            else {
+              const pupil = d * 10 + dir * 2;
+              oval(pupil, -8, 3.4, 4.2, INK, null);
+              oval(pupil - 0.8, -9.6, 1, 1, WHITE, null);
+            }
           }
           ctx.beginPath();
           ctx.moveTo(-10, 5);
           ctx.quadraticCurveTo(0, 11 + leap * 4, 10, 5);
           finish(null, INK, 2);
         } else if (kind === 'w') {
-          ctx.translate(0, 2 * sin(t * 4));
+          const hide = still ? Number(!!e.shy) : (e.hide ?? 0);
+          ctx.translate(0, still ? 0 : 1.7 * sin(t * 4));
+          ctx.rotate(0.09 * dir * (1 - hide));
           ctx.beginPath();
           ctx.moveTo(-19, 15);
           ctx.lineTo(-18, -3);
@@ -3601,10 +3632,20 @@
           }
           ctx.closePath();
           finish(color, INK, 2.1);
+          ctx.save();
+          ctx.clip();
+          ctx.beginPath();
+          ctx.moveTo(-21, 9);
+          ctx.quadraticCurveTo(8, 22, 21, 0);
+          ctx.lineTo(21, 25);
+          ctx.lineTo(-21, 25);
+          finish('#6444ae35', null);
+          ctx.restore();
           eyes(0, -3, dir, blink);
-          oval(0, 9, 3.3, e.shy ? 1.5 : 4.3, INK, null);
+          cheeks(12, 7);
+          oval(0, 9, 3.3, 4.3 - hide * 2.8, INK, null);
           for (const d of [-1, 1]) {
-            push(e.shy ? d * 12 : d * 19 + dir * 3, e.shy ? 5 : 6 + bob * 2, d * 0.63);
+            push(lerp(d * 19 + dir * 3, d * 11, hide), lerp(6 + bob * 2, 2, hide), d * (0.85 - hide * 0.45));
             oval(0, 0, 5.7, 8, '#e9dfff', INK, 1.7);
             pop();
           }
@@ -3616,23 +3657,29 @@
             }
           }
           oval(0, 5, 20, 12, color, INK, 2);
+          oval(0, 11, 11.5, 4.5, '#ffab7d', null);
           eyes(0, -6, dir, blink);
           path([-5, 9, 0, 6, 5, 9], INK, 1.9);
           for (const side of [-1, 1]) {
             const active = side === dir;
             const warn = active && e.wind;
             const length = active ? clawReach(e) : 0;
+            let lift = warn ? (still ? 1 : 1 - (e.wind / crabWindup) ** 5) : 0;
+            if (active && e.snap && !still) lift = max(0, 1 - (crabSnap - e.snap) / 0.055);
             const cx = side * (25 + length),
-              cy = warn ? -16 + 2 * bob : 2;
-            line(side * 16, 7, cx, cy, INK, 6);
-            line(side * 16, 7, cx, cy, color, 2.8);
-            push(cx, cy, side * (warn ? 0.4 : e.snap && active ? 1.55 : 0.77));
+              cy = 2 - 18 * lift;
+            // Bend the elbow during the wind-up and straighten it as the claw extends.
+            const arm = [side * 15, 7, side * (22 + length * 0.5), 9 - 5 * lift - 0.07 * length, cx, cy];
+            path(arm, INK, 6);
+            path(arm, color, 2.8);
+            push(cx, cy, side * (0.77 - 0.4 * lift + 0.013 * length));
             ctx.beginPath();
-            ctx.moveTo(0, warn ? 2 : -2);
-            ctx.lineTo(-6, -10);
-            ctx.bezierCurveTo(-20, 13, 20, 13, 6, -10);
+            ctx.moveTo(0, -2 + 4 * lift);
+            ctx.lineTo(-6 - lift, -10);
+            ctx.bezierCurveTo(-20, 13, 20, 13, 6 + lift, -10);
             ctx.closePath();
             finish(warn ? GOLD : color, INK, 1.9);
+            oval(-6, -3, 1.25, 2.3, '#ffffff9c', null);
             pop();
           }
         }
