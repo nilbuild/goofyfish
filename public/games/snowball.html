@@ -491,6 +491,7 @@
         font-size: 13px;
       }
       #overlay:has(#startCard.show),
+      #overlay:has(#levelsCard.show),
       #overlay:has(#winCard.show),
       #overlay:has(#endCard.show) {
         background: rgba(239, 244, 248, 0.73);
@@ -531,9 +532,7 @@
       .stats {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        margin: 23px 0 26px;
-        padding-top: 21px;
-        border-top: 1px solid #e9ebed;
+        margin: 32px 0 26px;
       }
       .stats span {
         display: block;
@@ -626,6 +625,141 @@
         border: 1px solid #0001;
         padding: 8px 15px;
         bottom: max(env(safe-area-inset-bottom), 10px);
+      }
+      body:has(#levelsCard.show) .back {
+        display: none;
+      }
+      #levelsCard {
+        width: min(674px, 100%);
+        max-height: min(740px, calc(100dvh - 32px));
+        padding: 18px 14px 15px;
+      }
+      #levelsCard.show {
+        display: flex;
+        flex-direction: column;
+      }
+      #levelsCard header {
+        padding: 0 6px 12px 12px;
+      }
+      #levelTotal {
+        margin-left: auto;
+        color: #646972;
+        font-size: 15px;
+      }
+      #closeLevels {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+      }
+      #levelGrid {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        padding: 0 12px 6px;
+        scrollbar-width: thin;
+        scroll-padding-block: 12px;
+      }
+      .world {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .world h3 {
+        grid-column: 1/-1;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 18px;
+        font-weight: 400;
+        margin: 0;
+      }
+      #levelGrid .world h3 canvas {
+        width: 40px;
+        margin-left: -5px;
+      }
+      .level {
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 4px;
+        border-radius: 12px;
+        background: #f4f6f8;
+        min-height: 82px;
+        font-size: 21px;
+        line-height: 1.1;
+        transition: background 0.16s;
+      }
+      .levelName {
+        font-size: 13px;
+        color: #565d64;
+      }
+      .levelStars {
+        color: #d8dce1;
+        font-size: 14px;
+        letter-spacing: 2px;
+        min-height: 16px;
+      }
+      .levelStars:empty {
+        display: none;
+      }
+      .levelStars b {
+        color: var(--butter-hi);
+        -webkit-text-stroke: 0.7px var(--amber);
+      }
+      .level[aria-current] {
+        color: var(--umber);
+        background: var(--butter-soft);
+        box-shadow: inset 0 0 0 1.5px #edb63b;
+      }
+      .level:hover {
+        background: var(--butter);
+      }
+      .level:active {
+        transform: scale(0.97);
+      }
+      #endless {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        gap: 9px;
+        min-height: 56px;
+        font-size: 17px;
+      }
+      #endless b {
+        font-size: 26px;
+      }
+      .resultLinks {
+        display: flex;
+        justify-content: space-between;
+      }
+      @media (max-width: 640px) {
+        #levelsCard {
+          padding: 14px 4px 10px;
+        }
+        .world {
+          gap: 5px;
+          margin-bottom: 10px;
+        }
+        .levelName {
+          display: none;
+        }
+        .levelStars {
+          letter-spacing: 0;
+          font-size: 12px;
+        }
+        .level {
+          min-height: 58px;
+          font-size: 18px;
+        }
+        .world h3 {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 365px) {
+        .actions .kbd-only {
+          display: none;
+        }
       }
       #winCard {
         width: min(350px, 100%);
@@ -863,8 +997,7 @@
           padding-block: 16px 8px;
         }
         #endCard .stats {
-          margin: 14px 0 18px;
-          padding-top: 13px;
+          margin: 20px 0 18px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -906,6 +1039,7 @@
         </div>
         <div class="actions">
           <button class="btn primary" id="playBtn" aria-keyshortcuts="Space Enter">Play</button>
+          <button class="btn ghost openLevels" aria-label="Levels" title="Levels"></button>
         </div>
         <div class="foot" id="record"></div>
       </section>
@@ -917,9 +1051,11 @@
           <div id="next"></div>
           <div id="challenge"></div>
         </div>
-        <button class="btn primary" id="nextBtn">
-          <span id="nextLabel">Next hill</span><kbd class="kbd-only">Space</kbd>
-        </button>
+        <div class="actions">
+          <button class="btn primary" id="nextBtn">
+            <span id="nextLabel">Next hill</span><kbd class="kbd-only">Space</kbd></button
+          ><button class="btn ghost openLevels" aria-label="Levels" title="Levels"></button>
+        </div>
       </section>
       <section class="panel card" id="pauseCard">
         <h2>Snow break</h2>
@@ -931,7 +1067,8 @@
           Earn a star for clearing the hill, one for collecting the gold star and one for going unharmed.
         </p>
         <div class="actions">
-          <button class="btn primary" id="resume">Resume <kbd class="kbd-only">Space</kbd></button>
+          <button class="btn primary" id="resume">Resume <kbd class="kbd-only">Space</kbd></button
+          ><button class="btn ghost openLevels" aria-label="Levels" title="Levels"></button>
         </div>
         <button class="link" id="quit">End run</button>
       </section>
@@ -963,7 +1100,23 @@
             </svg>
           </button>
         </div>
-        <button id="home" class="link">Main menu</button>
+        <div class="resultLinks">
+          <button class="link openLevels">Levels</button>
+          <button id="home" class="link">Main menu</button>
+        </div>
+      </section>
+      <section class="panel card" id="levelsCard" aria-labelledby="levelsTitle">
+        <header class="row">
+          <h2 id="levelsTitle">Levels</h2>
+          <span id="levelTotal"></span>
+          <button class="btn ghost" id="closeLevels" title="Close (Esc)" aria-label="Close levels">
+            <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
+        </header>
+        <div id="levelGrid"></div>
+        <div class="foot">Pick a hill to start a new run.</div>
       </section>
     </div>
     <div id="tools" hidden>
@@ -1461,46 +1614,49 @@
           'Skate Escape',
           'pd',
           [
-            [10, 340, 1, 'p'],
-            [460, 920, 1, 'pp'],
-            [110, 560, 2, 'jp'],
-            [655, 901, 3, 'p'],
+            [24, 271, 0.94, 'p'],
+            [366, 746, 1.29, 'pp'],
+            [816, 944, 1.86, ''],
+            [463, 813, 2.37, 'jp'],
+            [153, 363, 2.93, 'p'],
           ],
-          3,
+          4,
           'Skaters crouch before they dash!',
         ],
         [
           'Pogo Pass',
           'jp',
           [
-            [75, 293, 1, 'p', 'spring'],
-            [520, 850, 1, 'jp'],
-            [315, 630, 2, 'pj'],
-            [80, 270, 3, ''],
-            [690, 950, 3, 'j'],
+            [55, 216, 1.1, 'p', 'spring'],
+            [430, 927, 0.93, 'jp'],
+            [230, 526, 1.95, 'pj'],
+            [624, 747, 2.25, ''],
+            [802, 945, 2.97, 'j'],
+            [34, 167, 2.78, ''],
           ],
-          3,
+          5,
           'Springs launch you and your snowballs!',
         ],
         [
           'Hat Trick',
           'hp',
           [
-            [240, 708, 1, 'pph'],
-            [10, 307, 2, 'j'],
-            [646, 950, 2, 'hp'],
-            [327, 625, 3, 'd'],
+            [104, 849, 1.03, 'pph'],
+            [0, 172, 2.33, 'j'],
+            [678, 952, 1.96, 'hp'],
+            [460, 587, 2.27, ''],
+            [213, 394, 3.08, 'd'],
           ],
-          3,
+          4,
           'Charge a big roll to crack helmets.',
         ],
         [
           'King Pudding',
           'K',
           [
-            [42, 292, 1, '', 'spring'],
-            [675, 921, 1, ''],
-            [311, 644, 2, 'p'],
+            [34, 228, 1.15, '', 'spring'],
+            [575, 940, 1.4, ''],
+            [237, 526, 2.41, 'p'],
           ],
           2,
           'Jump over King Pudding’s shockwaves.',
@@ -1509,60 +1665,67 @@
           'Berry Lift',
           'bp',
           [
-            [50, 320, 1, 'j'],
-            [563, 820, 1, 'ph', 'move'],
-            [273, 624, 2, 'b', 'move'],
-            [45, 268, 3, 'p'],
-            [693, 914, 3, 'j'],
+            [0, 196, 1, 'j'],
+            [602, 934, 1.2, 'ph', 'move'],
+            [284, 451, 1.83, 'b', 'lift'],
+            [4, 177, 2.36, 'p'],
+            [523, 655, 2.94, ''],
+            [770, 939, 2.49, 'j'],
           ],
           4,
-          'Small rolls split berries in two. Pack a big one!',
+          'Ride the green lift. Big rolls clear berries in one hit!',
         ],
         [
           'Sniffle Station',
           'pj',
           [
-            [304, 711, 1, 'dp', 'move'],
-            [0, 222, 2, '+s'],
-            [741, 960, 2, '+s'],
-            [331, 604, 3, '+hp'],
+            [35, 151, 0.91, ''],
+            [296, 823, 1.08, 'dp', 'move'],
+            [20, 279, 1.99, '+s'],
+            [785, 929, 2.4, '+s'],
+            [201, 644, 2.97, '+hp'],
           ],
-          3,
+          4,
           'Two waves! Roll through sneezes to block them.',
         ],
         [
           'Cloud Nine',
           'hpp',
           [
-            [10, 276, 1, 'j', 'spring'],
-            [490, 930, 1, 'phj'],
-            [320, 608, 2, 'f'],
-            [62, 284, 3, 's'],
-            [642, 873, 3, 'p', 'move'],
+            [14, 196, 0.94, 'j', 'spring'],
+            [302, 760, 1.22, 'phj'],
+            [824, 953, 1.84, ''],
+            [553, 765, 2.37, 'f'],
+            [67, 268, 2.93, 's'],
+            [333, 460, 2.44, 'p', 'lift'],
+            [820, 947, 3.13, ''],
           ],
-          2,
+          3,
           'Catch the winged puffs in midair.',
         ],
         [
           'Gold Rush',
           'dg',
           [
-            [144, 360, 1, 'h', 'move'],
-            [607, 820, 1, 'b', 'move'],
-            [247, 713, 2, 'fs'],
-            [0, 227, 3, 's'],
-            [746, 960, 3, 'h'],
+            [88, 296, 1.13, 'h', 'move'],
+            [667, 893, 0.96, 'b', 'move'],
+            [389, 563, 1.6, '', 'lift'],
+            [49, 357, 2.25, 'fs'],
+            [628, 781, 2.1, 's'],
+            [416, 588, 3.07, 'h'],
+            [834, 948, 2.99, ''],
           ],
-          4,
+          5,
           'Catch the golden puff to freeze its friends!',
         ],
         [
           'Queen Whisk',
           'hp',
           [
-            [0, 302, 1, '', 'spring'],
-            [660, 960, 1, '', 'spring'],
-            [337, 630, 2, 'Q', 'move'],
+            [14, 194, 1, '', 'spring'],
+            [577, 932, 1.16, '', 'spring'],
+            [272, 494, 2.16, 'Q', 'lift'],
+            [700, 839, 2.81, ''],
           ],
           2,
           'Catch the queen between jumps.',
@@ -1571,61 +1734,69 @@
           'Split Scoop',
           'djs',
           [
-            [85, 315, 1, 'b', 'move'],
-            [618, 905, 1, 'b'],
-            [325, 620, 2, 'fh'],
-            [5, 262, 3, 'hj'],
-            [674, 934, 3, 's'],
+            [34, 220, 0.9, 'b'],
+            [537, 888, 1.11, 'b', 'move'],
+            [268, 547, 1.9, 'fh'],
+            [685, 797, 2.07, ''],
+            [33, 320, 2.76, 'hj'],
+            [765, 946, 3, 's'],
           ],
-          3,
+          4,
           'Send a snowball through the purple gate.',
         ],
         [
           'Pinball Peak',
           'hjp',
           [
-            [0, 205, 1, 's'],
-            [360, 600, 1, 'd', 'spring'],
-            [755, 960, 1, 'j'],
-            [150, 384, 2, 'fh', 'move'],
-            [596, 800, 2, 'b', 'move'],
-            [318, 641, 3, 'sd'],
+            [0, 194, 1.1, 's'],
+            [410, 553, 0.9, 'd', 'spring'],
+            [785, 960, 1.1, 'j'],
+            [131, 332, 1.99, 'fh', 'move'],
+            [667, 831, 2.15, 'b', 'move'],
+            [14, 137, 3, ''],
+            [345, 632, 3, 'sd'],
+            [851, 945, 3.03, ''],
           ],
-          5,
+          6,
           'Roll onto the spring for a pinball chain!',
         ],
         [
           'Over the Moon',
           'fhs',
           [
-            [218, 713, 1, 'bhd', 'move'],
-            [20, 251, 2, 's', 'spring'],
-            [705, 940, 2, 'f'],
-            [336, 630, 3, 'dj', 'move'],
+            [232, 719, 0.98, 'bhd', 'move'],
+            [0, 122, 1.51, '', 'spring'],
+            [183, 369, 2, 's'],
+            [790, 933, 2, 'f'],
+            [440, 679, 2.86, 'dj', 'move'],
+            [12, 121, 3.12, ''],
           ],
-          1,
+          3,
           'Low gravity! Float between the lifts.',
         ],
         [
           'Brain Freeze',
           'dsj',
           [
-            [24, 380, 1, 'hs'],
-            [569, 914, 1, 'bf'],
-            [300, 630, 2, '+sf', 'move'],
-            [21, 218, 3, '+g'],
-            [748, 938, 3, '+sd'],
+            [7, 321, 1.17, 'hs'],
+            [450, 776, 0.93, 'bf'],
+            [836, 952, 1.64, ''],
+            [368, 712, 2.02, '+sf', 'move'],
+            [72, 237, 3, '+g'],
+            [690, 939, 3, '+sd'],
+            [285, 417, 2.94, ''],
           ],
-          4,
+          5,
           'Freeze the second wave before the blizzard!',
         ],
         [
           'The Big Chill',
           'Y',
           [
-            [21, 290, 1, 'j', 'spring'],
-            [666, 938, 1, 'd', 'spring'],
-            [330, 628, 2, 's', 'move'],
+            [5, 192, 1.19, 'j', 'spring'],
+            [676, 953, 1.11, 'd', 'spring'],
+            [294, 533, 2.21, 's', 'move'],
+            [731, 853, 2.67, ''],
           ],
           2,
           'Dodge the ice and topple the Yeti.',
@@ -1635,12 +1806,13 @@
           'Echo Entrance',
           'hdj',
           [
-            [0, 310, 1, 'v'],
-            [407, 555, 1, '', 'glass'],
-            [662, 960, 1, 'b'],
-            [211, 719, 2, 'hs', 'move'],
-            [10, 236, 3, 'd'],
-            [732, 946, 3, 'v'],
+            [43, 394, 1.15, 'v'],
+            [433, 555, 1.4, '', 'glass'],
+            [691, 917, 0.97, 'b'],
+            [148, 557, 2.21, 'hs', 'move'],
+            [0, 128, 3.1, 'd'],
+            [766, 938, 2.54, 'v'],
+            [593, 693, 3.11, ''],
           ],
           4,
           'Watch the bats dip below their ledges.',
@@ -1649,26 +1821,28 @@
           'Thin Ice',
           'bds',
           [
-            [50, 220, 1, 'd'],
-            [327, 627, 1, '', 'glass'],
-            [740, 922, 1, 'v'],
-            [47, 415, 1.78, 'vh'],
-            [555, 907, 2.16, 'dj'],
-            [280, 687, 3, 's', 'move'],
+            [4, 148, 0.93, 'd'],
+            [213, 376, 1.35, '', 'glass'],
+            [443, 586, 1.66, '', 'glass'],
+            [663, 914, 1, 'v'],
+            [26, 302, 2.46, 'vh'],
+            [657, 905, 2.02, 'dj'],
+            [379, 563, 3.06, 's'],
+            [774, 934, 3.11, '', 'glass'],
           ],
-          5,
+          6,
           'Jump off cracked ice before it gives way.',
         ],
         [
           'Bat Ballet',
           'shd',
           [
-            [13, 276, 1, 'v', 'spring'],
-            [697, 949, 1, 'v', 'spring'],
-            [231, 715, 2, '+vhv'],
-            [41, 242, 3, '+s'],
-            [377, 581, 3, '', 'glass'],
-            [708, 931, 3, '+d'],
+            [0, 164, 1.12, 'v', 'spring'],
+            [761, 922, 0.98, 'v', 'spring'],
+            [127, 798, 2.08, '+vhv'],
+            [0, 203, 3.02, '+s'],
+            [313, 463, 3.1, '', 'glass'],
+            [613, 945, 3.16, '+d'],
           ],
           4,
           'Two flocks. Catch the second one on the dive.',
@@ -1677,25 +1851,27 @@
           'Cut Glass',
           'sdv',
           [
-            [50, 402, 1, 'b', 'move'],
-            [544, 907, 1, 'v', 'move'],
-            [5, 170, 2, '', 'glass'],
-            [317, 626, 2, 'ds'],
-            [786, 947, 2, '', 'glass'],
-            [136, 385, 3, 'vs'],
-            [570, 822, 3, 'h'],
+            [49, 252, 1.13, 'b', 'move'],
+            [416, 560, 0.94, '', 'glass'],
+            [672, 911, 1.03, 'v', 'move'],
+            [12, 130, 2.33, '', 'glass'],
+            [324, 620, 2.02, 'ds'],
+            [801, 942, 2.1, '', 'glass'],
+            [177, 371, 3.03, 'vs'],
+            [639, 786, 2.97, 'h'],
           ],
-          6,
+          7,
           'Use the lifts to reach the upper roosts.',
         ],
         [
           'Count Flap',
           'd',
           [
-            [0, 262, 1, 'v', 'spring'],
-            [380, 580, 1, '', 'glass'],
-            [698, 960, 1, 'h', 'spring'],
-            [227, 738, 2, 'V'],
+            [8, 219, 1.15, 'v', 'spring'],
+            [312, 510, 1.55, '', 'glass'],
+            [775, 948, 1, 'h', 'spring'],
+            [141, 323, 2.61, 'V'],
+            [609, 875, 2.34, '', 'glass'],
           ],
           1,
           'The Count dives across the whole cave. Jump and roll!',
@@ -1706,27 +1882,29 @@
           'Biscuit Works',
           'rdh',
           [
-            [0, 404, 1, 'bs', 'right'],
-            [597, 953, 1, 'r', 'left'],
-            [171, 746, 2.18, 'dv', 'move'],
-            [25, 296, 3, 's'],
-            [664, 903, 3, 'h'],
+            [11, 332, 0.95, 'bs', 'right'],
+            [486, 950, 1.22, 'r', 'left'],
+            [78, 437, 2.08, 'dv', 'move'],
+            [561, 941, 2.21, '', 'bridge'],
+            [5, 179, 2.98, 's'],
+            [512, 706, 3.14, 'h'],
           ],
-          4,
-          'Crack tin cans with big rolls or hit them from behind.',
+          5,
+          'Pink bridges shrink. Jump before the edge slips away!',
         ],
         [
           'Rush Delivery',
           'rsu',
           [
-            [19, 302, 1, 'h', 'right'],
-            [390, 576, 1, '', 'spring'],
-            [678, 943, 1, 'bv', 'left'],
-            [58, 421, 1.86, '+rd', 'left'],
-            [539, 897, 2.16, '+hs', 'right'],
-            [288, 655, 3, '+v', 'move'],
+            [13, 265, 1, 'h', 'right'],
+            [400, 541, 1.13, '', 'spring'],
+            [694, 916, 1.36, 'bv', 'left'],
+            [36, 375, 1.93, '+rd', 'left'],
+            [578, 952, 2.36, '+hs', 'right'],
+            [25, 144, 3, ''],
+            [248, 456, 2.93, '+v', 'move'],
           ],
-          5,
+          6,
           'Two shifts! Ride the belts to keep up with the cans.',
         ],
         [
@@ -1746,27 +1924,28 @@
           'Night Shift',
           'dv',
           [
-            [14, 244, 1, 'r', 'move'],
-            [371, 586, 1, 'b', 'spring'],
-            [719, 945, 1, 's', 'move'],
-            [38, 452, 2.1, '+rh', 'left'],
-            [508, 918, 1.79, '+vs', 'right'],
-            [9, 207, 3, '+d'],
-            [351, 606, 3, '', 'glass'],
-            [760, 949, 3, '+r'],
+            [0, 161, 1.19, 'r', 'lift'],
+            [285, 417, 1.16, 'b', 'spring'],
+            [576, 939, 1.02, 's', 'move'],
+            [18, 255, 2.39, '+rh', 'left'],
+            [388, 671, 2.03, '+vs', 'right'],
+            [762, 954, 2.16, '', 'bridge'],
+            [226, 366, 3.2, '+d'],
+            [430, 605, 3.1, '', 'glass'],
+            [693, 946, 3.12, '+r'],
           ],
-          7,
+          8,
           'Crack the armour before the second shift arrives.',
         ],
         [
           'The Foreman',
           'R',
           [
-            [20, 355, 1, 'r', 'left'],
-            [600, 935, 1, 'v', 'right'],
-            [290, 664, 2, 's', 'move'],
-            [18, 203, 3, '', 'spring'],
-            [756, 951, 3, '', 'spring'],
+            [19, 327, 1.17, 'r', 'left'],
+            [623, 946, 1.17, 'v', 'right'],
+            [347, 562, 2.07, 's', 'lift'],
+            [38, 213, 2.54, '', 'spring'],
+            [710, 932, 2.55, '', 'spring'],
           ],
           2,
           'Jump the steamroller. Hit it when it turns.',
@@ -1777,12 +1956,12 @@
           'Bubble Bay',
           'udr',
           [
-            [0, 228, 1, 'b'],
-            [345, 616, 1, '', 'vent'],
-            [729, 953, 1, 'u'],
-            [86, 418, 2.19, 'sv'],
-            [554, 909, 1.76, 'dh'],
-            [336, 633, 3, 'u', 'move'],
+            [8, 208, 1.04, 'b'],
+            [292, 421, 0.89, '', 'vent'],
+            [612, 939, 1.41, 'u'],
+            [56, 424, 2.11, 'sv'],
+            [548, 887, 2.43, 'dh'],
+            [174, 389, 3.11, 'u', 'move'],
           ],
           5,
           'Ride the bubbles. Pop red pearls with snow.',
@@ -1791,13 +1970,13 @@
           'Pearl Divers',
           'rsu',
           [
-            [51, 266, 1, '', 'vent'],
-            [340, 634, 1, 'sv', 'left'],
-            [714, 929, 1, '', 'vent'],
-            [228, 747, 2, '+urs'],
-            [0, 240, 3, '+sr'],
-            [375, 574, 3, '', 'glass'],
-            [735, 957, 3, '+uv'],
+            [30, 159, 1.1, '', 'vent'],
+            [262, 704, 0.95, 'sv', 'left'],
+            [799, 932, 1.51, '', 'vent'],
+            [107, 646, 2, '+urs'],
+            [0, 226, 3, '+sr'],
+            [301, 482, 2.97, '', 'glass'],
+            [621, 909, 2.82, '+uv'],
           ],
           4,
           'Pearls bounce off the floor. Clear a path with a roll.',
@@ -1806,12 +1985,13 @@
           'Riptide',
           'sdu',
           [
-            [30, 379, 1, 'rv', 'move'],
-            [577, 914, 1, 'ub', 'move'],
-            [30, 207, 2, '', 'vent'],
-            [310, 641, 2, 'ds', 'left'],
-            [752, 928, 2, '', 'vent'],
-            [187, 792, 3, 'vf', 'right'],
+            [83, 323, 0.92, 'rv', 'move'],
+            [524, 911, 1.03, 'ub', 'move'],
+            [11, 156, 1.98, '', 'vent'],
+            [243, 645, 1.97, 'ds', 'left'],
+            [733, 933, 2.35, '', 'vent'],
+            [150, 626, 3.02, 'vf', 'right'],
+            [807, 941, 3.22, ''],
           ],
           2,
           'Time the vents to catch the flyers from below.',
@@ -1820,27 +2000,29 @@
           'Sunken Arcade',
           'rvs',
           [
-            [0, 241, 1, 'u', 'spring'],
-            [335, 595, 1, '', 'vent'],
-            [707, 949, 1, 'b', 'spring'],
-            [98, 410, 2, '+ru', 'right'],
-            [544, 847, 2, '+hd', 'left'],
-            [12, 211, 2.78, '+s'],
-            [367, 614, 3, '+v', 'move'],
-            [751, 945, 3, '+u'],
+            [4, 165, 1.11, 'u', 'spring'],
+            [235, 358, 0.94, '', 'vent'],
+            [451, 687, 1.28, 'b'],
+            [803, 949, 0.91, '', 'spring'],
+            [82, 334, 2.13, '+ru', 'right'],
+            [409, 576, 2.25, '', 'bridge'],
+            [715, 935, 2.01, '+hd', 'left'],
+            [20, 156, 3.08, '+s'],
+            [304, 474, 3.17, '+v', 'move'],
+            [658, 801, 2.96, '+u'],
           ],
-          6,
-          'Clear both decks before the blizzard rolls in.',
+          7,
+          'Ride the bubbles to the top deck. Watch the pink bridge!',
         ],
         [
           'Captain Bloat',
           'rh',
           [
-            [0, 285, 1, '', 'vent'],
-            [676, 954, 1, '', 'vent'],
-            [303, 657, 2, 'U'],
-            [27, 226, 3, 'v'],
-            [743, 933, 3, 's'],
+            [11, 160, 1.19, '', 'vent'],
+            [759, 959, 1.27, '', 'vent'],
+            [266, 623, 1.73, 'U', 'bridge'],
+            [95, 308, 2.84, 'v'],
+            [705, 862, 2.56, 's'],
           ],
           2,
           'Pop the Captain’s bouncing pearls between volleys.',
@@ -1851,11 +2033,12 @@
           'Thunder Garden',
           'rsu',
           [
-            [10, 301, 1, 'u', 'right'],
-            [429, 928, 1, 'rb', 'left'],
-            [199, 582, 2, 'tv', 'move'],
-            [5, 183, 3, 's'],
-            [693, 940, 3, 'r'],
+            [0, 163, 1.14, 'u', 'right'],
+            [321, 916, 0.92, 'rb', 'left'],
+            [80, 409, 2.12, 'tv', 'move'],
+            [15, 221, 3.12, 's'],
+            [584, 748, 2.13, 'r', 'lift'],
+            [809, 934, 3.04, ''],
           ],
           4,
           'Move out of the lightning stripe before it flashes!',
@@ -1864,26 +2047,28 @@
           'Cloud Hoppers',
           'tru',
           [
-            [34, 251, 1, 'v', 'spring'],
-            [371, 602, 1, '', 'glass'],
-            [720, 928, 1, 'us', 'spring'],
-            [103, 391, 2, '+ht', 'move'],
-            [558, 846, 2, '+rs', 'move'],
-            [256, 714, 3, '+vb', 'right'],
+            [21, 176, 1.05, 'v', 'spring'],
+            [313, 484, 1.34, '', 'glass'],
+            [580, 894, 0.99, 'us', 'spring'],
+            [10, 259, 2.12, '+ht', 'move'],
+            [684, 932, 2.02, '+rs', 'move'],
+            [395, 504, 2.26, ''],
+            [78, 361, 3.14, '+vb', 'right'],
+            [468, 772, 3.11, '', 'bridge'],
           ],
-          5,
+          6,
           'Watch the wind. It changes direction mid-jump.',
         ],
         [
           'Eye of the Storm',
           'dur',
           [
-            [107, 850, 1, 'rth', 'left'],
-            [23, 207, 2, '', 'vent'],
-            [317, 623, 2, 'sv', 'move'],
-            [758, 942, 2, '', 'vent'],
-            [22, 351, 3, 'u', 'right'],
-            [603, 933, 3, 't', 'left'],
+            [95, 872, 0.96, 'rth', 'left'],
+            [12, 170, 2.19, '', 'vent'],
+            [369, 584, 2.23, 'sv', 'lift'],
+            [752, 947, 2.06, '', 'vent'],
+            [57, 331, 3.09, 'u', 'right'],
+            [636, 900, 2.95, 't', 'left'],
           ],
           2,
           'Use the vents to dodge the storm clouds.',
@@ -1892,27 +2077,29 @@
           'Last Light',
           'uvs',
           [
-            [1, 293, 1, 'tr', 'right'],
-            [390, 565, 1, '', 'vent'],
-            [682, 952, 1, 'bd', 'left'],
-            [58, 386, 2, '+ru', 'move'],
-            [541, 904, 2, '+tv', 'move'],
-            [12, 272, 3, '+s'],
-            [361, 601, 3, '', 'glass'],
-            [701, 942, 3, '+hr'],
+            [8, 273, 0.95, 'tr', 'right'],
+            [331, 461, 1.17, '', 'vent'],
+            [552, 746, 0.89, 'bd', 'left'],
+            [819, 957, 1.35, '', 'glass'],
+            [91, 332, 2.02, '+ru', 'move'],
+            [518, 723, 1.99, '+tv', 'move'],
+            [828, 933, 2.29, ''],
+            [14, 155, 3.12, '+s'],
+            [275, 509, 3.09, '', 'bridge'],
+            [630, 875, 3.09, '+hr'],
           ],
-          6,
+          7,
           'Two waves, changing winds and a very short fuse!',
         ],
         [
           'Storm King',
           'rud',
           [
-            [13, 287, 1, '', 'vent'],
-            [669, 947, 1, '', 'vent'],
-            [241, 715, 2, 'T', 'move'],
-            [4, 223, 3, 'v', 'right'],
-            [739, 956, 3, 's', 'left'],
+            [0, 159, 1.09, '', 'vent'],
+            [774, 928, 1.26, '', 'vent'],
+            [228, 726, 1.92, 'T', 'bridge'],
+            [80, 271, 2.86, 'v', 'right'],
+            [707, 943, 2.93, 's', 'left'],
           ],
           2,
           'Watch for twin lightning strikes at half health!',
@@ -1947,13 +2134,38 @@
         const layout = [];
         const side = random() < 0.5;
         for (let row = 1; row <= 3; row++) {
-          const rise = pick([-0.19, -0.12, 0.12, 0.19]);
+          const rise = pick([-0.1, -0.05, 0.05, 0.1]);
           const gap = 100 + floor(random() * 110);
           const split = 372 + floor(random() * 214);
-          const wave = !boss && (row === 2 || (row === 3 && extra % 2 === 0)) ? '+' : '';
-          if (row === 1 || (row === 2 && random() < 0.5)) {
+          const wave = !boss && row > 1 ? '+' : '';
+          // Alternate long chain lanes, split shelves and islands with a crossing.
+          const shape = random();
+          if (row > 1 && shape < 0.23) {
+            const leftEdge = 28 + floor(random() * 165);
+            layout.push([
+              leftEdge,
+              W - floor(random() * 163) - 28,
+              row + rise * 0.6,
+              wave + pack() + (boss ? '' : special),
+              pick(['left', 'right']),
+            ]);
+          } else if (shape > 0.65) {
+            const crossing = row === 1 ? feature : pick(['glass', 'bridge', 'spring']);
+            const edge = floor(206 + random() * 92);
+            layout.push(
+              [16, edge, row + rise, wave + pack(), pick(['left', 'right'])],
+              [edge + 55, edge + 237, row - rise, '', crossing],
+              [edge + 304, 946, row + rise, wave + (boss ? 'h' : pack()), 'right'],
+            );
+          } else if (row === 1 || (row === 2 && random() < 0.5)) {
             const left = side === (row === 1);
-            const pad = [left ? 12 : 746, left ? 214 : 948, row + rise, '', row === 1 ? feature : 'spring'];
+            const pad = [
+              left ? 12 : 746,
+              left ? 214 : 948,
+              row + rise,
+              '',
+              row === 1 ? feature : pick(['spring', 'bridge']),
+            ];
             const span = [
               left ? 215 + gap : 19,
               left ? 941 : 745 - gap,
@@ -1963,6 +2175,7 @@
             ];
             layout.push(pad, span);
           } else {
+            const lift = row === 2 && random() < 0.35;
             layout.push(
               [
                 17,
@@ -1971,12 +2184,12 @@
                 wave + (boss ? 'd' : pick(['td', 'hs', 'vs', 'vr', 'ru', 'uv'])),
                 pick(['left', 'spring']),
               ],
-              [split + gap / 2, 943, row - rise, wave + (boss ? 'h' : pack()), 'right'],
+              [split + gap / 2, 943, lift ? row : row - rise, wave + (boss ? 'h' : pack()), lift ? 'lift' : 'right'],
             );
           }
         }
         // Keep fragile pads clear because they can vanish under the player.
-        if (!boss) {
+        if (!boss && !layout[0][3]) {
           if (layout[0][4] !== 'glass') layout[0][3] = pick(['u', 'r', 's', 't']);
           else layout[1][3] += 't';
         }
@@ -1990,7 +2203,7 @@
         const hint = boss
           ? hills[(region + 1) * 5 - 1][4]
           : 'Two waves in ' + worlds[region] + '. Dodge the lightning!';
-        return [title, ground, layout, pick([4, 5]), hint, region];
+        return [title, ground, layout, layout.length - 1 - floor(random() * 2), hint, region];
       }
       const stars = (bits) => (bits & 1) + ((bits >> 1) & 1) + ((bits >> 2) & 1);
       const totalStars = () => prefs.badges.reduce((s, b) => s + stars(b), 0);
@@ -2060,7 +2273,8 @@
           charge: 0,
           pack: 0,
           shield: 0,
-          flurry: 0,
+          roll: null,
+          rollTime: 0,
         };
       }
       function loadHill(n) {
@@ -2093,7 +2307,7 @@
           wave: 0,
           balls: [],
           bad: [],
-          items: [],
+          bubble: null,
           plats: [],
           boss: null,
           bot: null,
@@ -2110,7 +2324,9 @@
             r,
             base: l,
             width: r - l,
+            baseY: floorY - row * step,
             y: floorY - row * step,
+            dy: 0,
             row,
             type,
             belt: type === 'left' ? -120 : type === 'right' ? 120 : 0,
@@ -2120,6 +2336,11 @@
             kick: 0,
             dx: 0,
           };
+          if (type === 'lift') {
+            // Endless rows can be just 114px apart at the closest point.
+            p.travel = g.endless ? 16 : 49;
+            p.y += p.travel * sin(p.phase);
+          }
           g.plats.push(p);
           const left = row ? l : 356;
           const later = pack.startsWith('+');
@@ -2142,7 +2363,8 @@
             : max(14, 40 - min(n, 16) - floor(max(0, n - 16) * 0.45));
         if (index === 13) g.par = 18;
         g.nextStorm = g.par;
-        g.dropAt = Math.ceil((g.mobs.length + g.reserve.length) / 2);
+        // Offer one bubble while there are still targets to use it on.
+        g.dropAt = Math.ceil(g.mobs.length / 3);
         if (g.reserve.length) g.wave = 1;
 
         // On Moonbell Peak a ground roll can emerge on a high ledge.
@@ -2221,17 +2443,21 @@
         note(twice ? 528 : 310, twice ? 910 : 628, 0.18, 0.045);
       }
       function launch(h) {
-        const power = clamp(h.charge / 0.67, 0, 1),
+        const mega = h.roll === 'mega';
+        const power = mega ? 1 : clamp(h.charge / 0.67, 0, 1),
           big = power >= 0.98;
         const fire = (off) => {
           const vx = h.dir * (450 + power * 186);
+          const radius = mega ? 38 : 13 + power * 15;
           g.balls.push({
-            x: clamp(h.x + h.dir * 24, 16, W - 16),
+            x: clamp(h.x + h.dir * 24, radius, W - radius),
             y: h.y - 38,
             vx,
             vy: -66 - power * 44 + off,
-            r: 13 + power * 15,
-            power: big ? 2 : 1,
+            r: radius,
+            power: mega ? 3 : big ? 2 : 1,
+            roll: h.roll,
+            hops: h.roll === 'bounce' ? 3 : 0,
             chain: 0,
             t: 0,
             spin: 0,
@@ -2241,11 +2467,11 @@
           });
         };
         fire(0);
-        if (h.flurry > 0) fire(-410);
+        if (h.roll === 'double') fire(-410);
         g.shot = true;
         h.charge = 0;
         h.throwT = 0.26;
-        h.cool = 0.235;
+        h.cool = mega ? 0.54 : 0.235;
         h.vx -= h.dir * (big ? 55 : 16);
         note(big ? 308 : 512, big ? 80 : 223, 0.14, 0.062);
         puff(big ? 0.085 : 0.032, 0.12);
@@ -2284,16 +2510,18 @@
             !p.missing &&
             x >= p.l - extra &&
             x <= p.r + extra &&
-            was <= p.y + 0.01 &&
-            y >= p.y &&
+            // Sweep from the old surface. A rider already on a descending lift follows it down.
+            was <= p.y - p.dy + 0.01 &&
+            (y >= p.y || (p.dy > 0 && y >= was && abs(was - p.y + p.dy) < 0.01)) &&
             (!best || p.y < best.y)
           )
             best = p;
         return best;
       }
       function player(h, a, dt) {
-        for (const prop of ['inv', 'hurt', 'cool', 'pending', 'throwT', 'flurry', 'land', 'coyote', 'buffer'])
+        for (const prop of ['inv', 'hurt', 'cool', 'pending', 'throwT', 'rollTime', 'land', 'coyote', 'buffer'])
           h[prop] = max(0, h[prop] - dt);
+        if (!h.rollTime) h.roll = null;
         if (h.on) {
           h.x += h.on.dx + h.on.belt * dt;
           h.coyote = 0.092;
@@ -2319,7 +2547,7 @@
               h.charge += dt;
               h.pending = 0;
             }
-            if (h.charge && (!a.hold || h.charge >= 0.67)) launch(h);
+            if (h.charge && (h.roll === 'mega' || !a.hold || h.charge >= 0.67)) launch(h);
           }
         }
         const was = h.y;
@@ -2367,27 +2595,60 @@
           tune([660, 880, 1320]);
           refresh();
         }
-        for (const item of g.items)
-          if (!item.gone && hypot(h.x - item.x, h.y - 32 - item.y) < 44) {
-            item.gone = true;
-            g.points += 75;
-            if (item.type === 'heart') g.lives = min(3, g.lives + 1);
-            if (item.type === 'shield') h.shield = 1;
-            if (item.type === 'double') h.flurry = 9;
-            word(
-              item.x,
-              item.y - 30,
-              { heart: '+1 heart', shield: 'Bubble!', double: 'Double roll!' }[item.type],
-              AMBER,
-            );
-            particles(item.x, item.y, 11, GOLD);
-            tune([460, 692, 923]);
-            refresh();
-          }
+        if (g.bubble && hypot(h.x - g.bubble.x, h.y - 32 - g.bubble.y) < 44) collectBubble();
       }
+
+      const bubbles = {
+        double: { name: 'Double roll', color: '#bd9afc', seconds: 7 },
+        shield: { name: 'Shield', color: '#72ccff' },
+        bounce: { name: 'Bouncy roll', color: '#72e0ad', seconds: 8 },
+        mega: { name: 'Giant roll', color: '#ffab53', seconds: 6 },
+        frost: { name: 'Freeze', color: '#80e5f7', seconds: 4 },
+        heart: { name: '+1 heart', color: '#ff99a5' },
+      };
+      const bubbleOrder = ['double', 'shield', 'bounce', 'mega', 'frost'];
       function drop(e) {
-        const type = g.lives < 2 ? 'heart' : g.endless || g.index % 2 === 0 ? 'double' : 'shield';
-        g.items.push({ x: e.x, y: e.y, vy: -230, type, t: 0 });
+        if (!g.dropAt) return;
+        g.dropAt = 0;
+        // Rotate the rewards between worlds so bosses and retries have predictable drops.
+        const type = g.lives === 1 ? 'heart' : bubbleOrder[(g.index + 2 * g.region) % bubbleOrder.length];
+        g.bubble = { x: clamp(e.x, 24, W - 24), y: clamp(e.y, 58, floorY - 25), vy: -220, type, t: 0 };
+      }
+      function freezeHill(seconds) {
+        g.chill = max(g.chill, seconds);
+        g.strikes = [];
+        g.bad = [];
+      }
+      function collectBubble() {
+        const { type, x, y } = g.bubble;
+        g.bubble = null;
+        const power = bubbles[type];
+        const h = g.player;
+        if (type === 'heart') g.lives = min(3, g.lives + 1);
+        else if (type === 'shield') h.shield = 1;
+        else if (type === 'frost') freezeHill(power.seconds);
+        else {
+          h.roll = type;
+          h.rollTime = power.seconds;
+        }
+        g.points += 75;
+        word(x, y - 26, power.name + '!', AMBER);
+        particles(x, y, 10, power.color);
+        tune([523, 784, 1047]);
+      }
+      function moveBubble(dt) {
+        const item = g.bubble;
+        item.t += dt;
+        const old = item.y + 25;
+        item.vy += 840 * dt;
+        item.y += item.vy * dt;
+        const p = landAt(item.x, old, item.y + 25);
+        if (p) {
+          item.y = p.y - 25;
+          item.vy = 0;
+          item.x += p.dx;
+        }
+        if (item.t >= 12) g.bubble = null;
       }
       function bonk(b, e) {
         if (e.hp <= 0 || e.hurt > 0 || b.last === e) return;
@@ -2410,15 +2671,14 @@
           return;
         }
         if (e.kind === 'g') {
-          g.chill = g.n === 9 ? 5 : 3.5;
-          g.strikes = [];
-          g.bad = [];
+          freezeHill(g.n === 9 ? 5 : 3.5);
           particles(e.x, e.y, 10, GOLD);
           tune([988, 1175, 1568], 0.08);
         }
         const rear = e.kind === 'r' && sign(b.vx) === e.dir;
         const damage = rear ? e.hp : b.power + (b.chain >= 2 && e.kind !== 'r' ? 1 : 0);
         e.hp -= damage;
+        if (boss && e.hp <= e.maxHp / 2) drop(e);
         particles(e.x, e.y, 9, '#b9e7f7');
         e.flash = 0.16;
         if (e.hp > 0) {
@@ -2440,7 +2700,7 @@
           b.y -= min(6, 52 - b.r);
           b.r = min(52, b.r + 6);
           b.life = max(b.life, 0.68);
-          b.power = 2;
+          b.power = max(2, b.power);
           if (b.chain > 1 || boss) {
             word(e.x, e.y - e.r - 11, boss ? 'Big win!' : b.chain + '×   +' + score, AMBER);
             g.freeze = boss ? 0.12 : 0.047;
@@ -2449,7 +2709,7 @@
             buzz(11);
           } else word(e.x, e.y - 30, '+100');
           g.picked++;
-          if (g.picked === g.dropAt && !boss) drop(e);
+          if (g.picked === g.dropAt) drop(e);
           note([392, 523, 659, 784, 988, 1175, 1319, 1568][min(7, b.chain - 1)], 0, 0.29, 0.091);
           puff(0.043);
         }
@@ -2475,7 +2735,7 @@
           if (p.type === 'vent' && abs(b.x - p.l - p.width / 2) < 35) {
             b.vy = -1030;
             b.vx = sign(b.vx) * 190;
-            b.power = 2;
+            b.power = max(2, b.power);
           }
           if (p.type === 'spring' && abs(b.x - (p.l + p.r) * 0.5) < 26) {
             b.vy = -764;
@@ -2484,9 +2744,14 @@
               b.vy = -920;
               b.vx = sign(b.vx) * 132;
               b.life = max(b.life, 2);
-              b.power = 2;
+              b.power = max(2, b.power);
             }
             note(355, 700, 0.12, 0.03);
+          }
+          if (b.hops && b.vy > -300 && p.y > 195) {
+            b.hops--;
+            b.vy = g.moon ? -520 : -700;
+            note(450, 740, 0.12, 0.025);
           }
           if (b.t % 0.082 < dt) particles(b.x, b.y + b.r, 1, WHITE, 0.36);
         }
@@ -2516,6 +2781,8 @@
             particles(a.x, a.y, 6, GOLD);
             note(650, 390, 0.08, 0.03);
           }
+        // Only a fresh roll can pop a bubble. The roll that spawned it passes through.
+        if (b.life > 0 && g.bubble && b.t < g.bubble.t && nearby(b, g.bubble, b.r + 21)) collectBubble();
         for (const e of g.mobs) if (b.life > 0 && nearby(b, e, e.r + b.r + 1)) bonk(b, e);
         if (b.life <= 0) particles(b.x, b.y, 9);
       }
@@ -2719,7 +2986,7 @@
             if (e.x < p.l + e.r || e.x > p.r - e.r) {
               e.dash = 0;
               e.x = clamp(e.x, p.l + e.r, p.r - e.r);
-              e.dir = e.x > p.l + p.width / 2 ? -1 : 1;
+              e.dir = e.x > (p.l + p.r) / 2 ? -1 : 1;
             }
           }
         }
@@ -2746,6 +3013,7 @@
         g.player.inv = max(g.player.inv, 1.35);
         for (const e of g.mobs) {
           e.x += e.p.l - e.p.base;
+          e.y = e.p.y - e.r;
           e.vy = -240;
           particles(e.x, e.y, 6);
         }
@@ -2823,7 +3091,16 @@
           for (let i = 0; i < min(6, 1 + floor((g.age - g.par) / 11)); i++) rain(g.random() * W);
         }
         for (const p of g.plats) {
-          if (p.type === 'move') {
+          if (p.type === 'lift') {
+            const y = p.baseY + p.travel * sin(g.age * 1.55 + p.phase);
+            p.dy = y - p.y;
+            p.y = y;
+          } else if (p.type === 'bridge') {
+            // Both ends retract towards a permanent centre perch.
+            const inset = p.width * 0.16 * (1 + sin(g.age * 1.83 + p.phase));
+            p.l = p.base + inset;
+            p.r = p.base + p.width - inset;
+          } else if (p.type === 'move') {
             const x = clamp(p.base + 88 * (sin(g.age * 1.18 + p.phase) - sin(p.phase)) * 0.5, 0, W - p.width);
             p.dx = x - p.l;
             p.l = x;
@@ -2842,22 +3119,12 @@
           }
         }
         g.star.x += g.star.p.dx;
-        for (const item of g.items) {
-          item.t += dt;
-          const old = item.y + 16;
-          item.vy += 840 * dt;
-          item.y += item.vy * dt;
-          const p = landAt(item.x, old, item.y + 16);
-          if (p) {
-            item.y = p.y - 16;
-            item.vy = 0;
-            item.x += p.dx;
-          }
-        }
-        g.items = g.items.filter((i) => !i.gone && i.t < 10);
+        g.star.y += g.star.p.dy;
+        if (g.bubble) moveBubble(dt);
         player(g.player, BOT ? bot(g.player, dt) : readControls(g.player), dt);
         g.chill = max(0, g.chill - dt);
         for (const e of g.mobs) {
+          if (e.p.dy) e.y += e.p.dy;
           if (g.chill) {
             e.x += e.p.dx;
             e.hurt = max(0, e.hurt - dt);
@@ -3233,13 +3500,13 @@
           pop();
         }
       }
-      function snow(x, y, r, rot = 0, caught = false) {
+      function snow(x, y, r, rot = 0, caught = false, roll = null) {
         push(x, y, rot);
         oval(0, 0, r, r, WHITE, INK, clamp(r * 0.095, 1.65, 3));
         ctx.beginPath();
         ctx.arc(0, 0, r * 0.87, 0.12, 2.25);
         ctx.quadraticCurveTo(r * 0.27, r * 0.98, r * 0.87, r * 0.12);
-        finish('#cee8f3', null);
+        finish(roll ? bubbles[roll].color : '#cee8f3', null);
         for (const [a, b, z] of [
           [-0.51, -0.42, 0.14],
           [-0.63, -0.2, 0.06],
@@ -3317,7 +3584,10 @@
         // Tint the whole figure after a hit so its joints stay opaque.
         const recovering = h.inv > 0 && (motion.matches || sin(19 * h.inv) < 0);
         const col = recovering ? '#ff8e6e' : GOLD;
-        if (h.shield) oval(h.x, h.y - 36, 45, 48, '#9fe7ff38', '#70cbe4', 2);
+        if (h.shield) {
+          oval(h.x, h.y - 36, 45, 48, '#9fe7ff38', '#52b5de', 2.4);
+          oval(h.x - 25, h.y - 67, 5, 3, WHITE, null);
+        }
         drawFigure({ id, pose }, h.x, h.y, 1.1 * sin(t * 4), {
           scale,
           flip: h.dir < 0,
@@ -3341,7 +3611,7 @@
             const [x, y] = J.chest;
             box(x - 8, y - 8, 16, 8, 4, col, INK, 1.8);
             if (h.charge > 0) {
-              snow(J.handF[0] + 9, J.handF[1] + 2, 9 + (26 * h.charge) / 0.67);
+              snow(J.handF[0] + 9, J.handF[1] + 2, 9 + (26 * h.charge) / 0.67, 0, false, h.roll);
             }
           },
         });
@@ -3617,7 +3887,9 @@
         if (p.type === 'move') {
           line(p.base - p.l - 16, 16, p.base - p.l + p.width + 16, 16, '#afbfc7', 2);
         }
-        const c = p.belt ? '#58556c' : p.type === 'glass' ? '#c0f3ff' : p.type === 'move' ? '#ffe3a0' : h.ice;
+        const c = p.belt
+          ? '#58556c'
+          : ({ glass: '#c0f3ff', move: '#ffe3a0', lift: '#86e8b9', bridge: '#ffafd0' }[p.type] ?? h.ice);
         const r = mulberry(p.row * 431 + p.width + 27);
         box(1, 5, w - 2, floor ? 36 : 21, 9, c, INK, 2.2);
 
@@ -3634,6 +3906,18 @@
         ctx.quadraticCurveTo(-1, 14, -1, 6);
         ctx.quadraticCurveTo(0, 0, 7, 0);
         finish(WHITE, INK, 2.15);
+        if (p.type === 'lift') {
+          for (const d of [-1, 1]) {
+            const x = w / 2 + 8 * d;
+            path([x - 4, 19 + 2 * d, x, 19 - 2 * d, x + 4, 19 + 2 * d], INK, 1.9);
+          }
+        }
+        if (p.type === 'bridge') {
+          for (const d of [-1, 1]) {
+            const x = w / 2 + 11 * d;
+            path([x, 15, x - 5 * d, 19, x, 23], INK, 1.9);
+          }
+        }
         if (p.type === 'glass') {
           const ink = p.crack ? '#dd6444' : '#428499';
           for (const x of [w * 0.3, w * 0.68]) path([x, 1, x - 6, 9, x + 3, 15, x - 5, 25], ink, 2.3);
@@ -3682,21 +3966,54 @@
         if (!p || p.y - y > 200) return;
         oval(x, p.y + 1, r * 0.92, 3.5, 'rgba(30,36,55,' + 0.17 * max(0, 1 - (p.y - y) / 200) + ')', null);
       }
-      function prize(x, y, k, t) {
+      function drawStar(x, y, t) {
         push(x, y + sin(t * 4) * 3, sin(t * 3) * 0.08);
-        if (k === 'star') {
-          star(0, 0, 19);
-          path([-8, -3, -3, -4, -1, -10], WHITE, 2.6);
-          sparkle(21, 4, 3 + sin(t * 5) * 1.5);
-          sparkle(-13, -17, 3);
-        } else {
-          oval(0, 0, 16, 16, WHITE, INK, 1.8);
-          if (k === 'heart') heart(0, 0, 21);
-          if (k === 'double') {
-            snow(-4, 3, 7);
-            snow(5, -4, 7);
+        star(0, 0, 19);
+        path([-8, -3, -3, -4, -1, -10], WHITE, 2.6);
+        sparkle(21, 4, 3 + sin(t * 5) * 1.5);
+        sparkle(-13, -17, 3);
+        pop();
+      }
+      function drawBubble(item, t) {
+        const { x, y, type } = item;
+        const color = bubbles[type].color;
+        push(x, y + sin(t * 4) * 3, 0, motion.matches ? 1 : min(1, (12 - item.t) * 2));
+        oval(0, 0, 21, 21, color, INK, 2.1);
+        oval(0, -1, 18, 17, '#ffffff40', null);
+        push(-11, -13, -0.62);
+        oval(0, 0, 4, 1.9, WHITE, null);
+        pop();
+        if (type === 'heart') heart(0, 1, 24);
+        if (type === 'shield') {
+          ctx.beginPath();
+          ctx.moveTo(0, -10);
+          ctx.lineTo(10, -6);
+          ctx.quadraticCurveTo(10, 6, 0, 12);
+          ctx.quadraticCurveTo(-10, 6, -10, -6);
+          ctx.closePath();
+          finish(WHITE, INK, 2);
+          path([-4, 0, -1, 4, 5, -3], '#2797ce', 2.4);
+        }
+        if (type === 'double') {
+          oval(5, -4, 7.5, 7.5, WHITE, INK, 1.9);
+          oval(-5, 5, 7.5, 7.5, WHITE, INK, 1.9);
+        }
+        if (type === 'mega') {
+          oval(0, 1, 12, 12, WHITE, INK, 1.9);
+          line(-5, 1, 5, 1, INK, 2.5);
+          line(0, -4, 0, 6, INK, 2.5);
+        }
+        if (type === 'bounce') {
+          path([-5, -4, 0, -10, 5, -4], INK, 2.4);
+          oval(0, 3, 5.8, 5.8, WHITE, INK, 1.9);
+          line(-8, 12, 8, 12, INK, 2);
+        }
+        if (type === 'frost') {
+          for (let i = 0; i < 6; i++) {
+            ctx.rotate(PI / 3);
+            line(0, 0, 0, 12, '#145375', 2);
+            path([-3, 10, 0, 7, 3, 10], '#145375', 1.8);
           }
-          if (k === 'shield') oval(0, 0, 9, 10, '#a5ecff', INK, 1.5);
         }
         pop();
       }
@@ -3750,8 +4067,8 @@
         }
         for (const p of g.plats) shelf(p, palette);
         if (g.gate) gateArt(g.gate, t);
-        if (!g.taken) prize(g.star.x, g.star.y, 'star', t);
-        for (const a of g.items) if (a.t < 8 || sin(t * 23) > 0) prize(a.x, a.y, a.type, t);
+        if (!g.taken) drawStar(g.star.x, g.star.y, t);
+        if (g.bubble) drawBubble(g.bubble, t);
         for (const e of g.mobs) {
           shadow(e.x, e.y + e.r, e.r);
           if (e.ready && e.mark && e.kind !== 'Q') {
@@ -3777,14 +4094,11 @@
           const d = sign(b.vx);
           for (const i of [-1, 1])
             line(b.x - d * (b.r + 7), b.y + i * 6, b.x - d * (b.r + 17 + 4 * i), b.y + i * 6, '#7b8b99', 1.7);
-          snow(b.x, b.y, b.r, b.spin, b.chain > 0);
+          snow(b.x, b.y, b.r, b.spin, b.chain > 0, b.roll);
         }
         const h = g.player;
         shadow(h.x, h.y, 19);
         rider(h, t);
-        if (mode === 'play' && !h.charge && !g.clear && h.flurry > 0) {
-          painted('×2', h.x, max(10, h.y - 93), 16, AMBER);
-        }
         for (const b of g.bits) oval(b.x, b.y, b.r * (1 - b.t / 0.55), b.r * (1 - b.t / 0.55), b.c, '#374c5caa', 1.1);
         for (const w of g.words) {
           ctx.globalAlpha = min(1, (0.82 - w.t) * 4);
@@ -3871,9 +4185,14 @@
         return [1, 2, 4].map((b) => (bits & b ? '<b>★</b>' : '<span>★</span>')).join('');
       }
       function tip() {
-        if (g.chill) return 'Freeze!   ' + Math.ceil(g.chill) + 's';
+        if (g.chill) return 'Freeze · ' + Math.ceil(g.chill) + 's';
         if (g.hot) return 'Blizzard! Dodge the red ice.';
         if (g.par - g.age < 5) return 'Blizzard in ' + Math.ceil(g.par - g.age) + '…';
+        if (g.player.roll) return bubbles[g.player.roll].name + ' · ' + Math.ceil(g.player.rollTime) + 's';
+        if (g.bubble) {
+          const name = bubbles[g.bubble.type].name;
+          return name + ' · Touch the bubble or roll into it';
+        }
         if (g.wind && g.age >= 6) return g.wind > 0 ? 'Wind →' : '← Wind';
         if (g.n === 1) {
           if (!g.shot) return touch.matches ? 'Hold Roll, then let go!' : 'Hold Space to pack snow, release to roll';
@@ -3951,6 +4270,85 @@
         last = performance.now();
         tune([523, 659, 784], 0.07);
       }
+      // Keep the current run intact until the player actually picks a hill.
+      let levelsFrom;
+      function openLevels(event) {
+        levelsFrom = event.currentTarget;
+        const current = mode === 'winCard' ? g.n + 1 : mode === 'pauseCard' ? g.n : selected;
+        const grid = $('levelGrid');
+        grid.replaceChildren();
+        $('levelTotal').textContent = totalStars() + ' / ' + starGoal + ' stars';
+        worlds.forEach((world, i) => {
+          const group = document.createElement('div');
+          group.className = 'world';
+          group.innerHTML = `<h3><canvas width="120" height="98" aria-hidden="true"></canvas>${world}</h3>`;
+          const kind = 'KQYVRUT'[i];
+          onCanvas(group.querySelector('canvas'), () => puffArt({ kind, x: 60, y: 60, r: 33, dir: 1 }, 0.22));
+          const first = i * 5;
+          hills.slice(first, first + 5).forEach(([name], j) => {
+            const index = first + j;
+            const badge = prefs.badges[index] || 0;
+            const tile = document.createElement('button');
+            tile.className = 'level';
+            tile.title = name;
+            tile.setAttribute('aria-label', `Hill ${index + 1}, ${name}, ${stars(badge)} of 3 stars`);
+            tile.innerHTML = `<span>${index + 1}</span><span class="levelName">${name}</span><span class="levelStars">${badge ? medals(badge) : ''}</span>`;
+            if (current === index + 1) tile.setAttribute('aria-current', 'step');
+            tile.onclick = () => playLevel(index + 1);
+            group.append(tile);
+          });
+          grid.append(group);
+        });
+        const endless = document.createElement('button');
+        endless.id = 'endless';
+        endless.className = 'level';
+        const n = current > hills.length ? current : max(prefs.top, hills.length + 1);
+        endless.innerHTML = `<b>∞</b> Endless · Hill ${n}`;
+        if (current > hills.length) endless.setAttribute('aria-current', 'step');
+        endless.onclick = () => playLevel(n);
+        grid.append(endless);
+        card('levelsCard');
+        grid.querySelector('[aria-current]').focus({ preventScroll: true });
+        fitLevels();
+      }
+      function fitLevels() {
+        const grid = $('levelGrid');
+        grid.style.height = '';
+        const tile = grid.querySelector('.level:focus') || grid.querySelector('[aria-current]');
+        const group = tile.closest('.world') || tile;
+        const height = grid.clientHeight;
+        if (group.offsetHeight > height) {
+          tile.scrollIntoView({ block: 'nearest' });
+          return;
+        }
+        const top = (el) => el.offsetTop - grid.firstElementChild.offsetTop;
+        // Near the end, fit as many complete worlds as possible above Endless.
+        const lastPage = [...grid.children].find((el) => grid.scrollHeight - top(el) <= height);
+        if (lastPage && top(lastPage) <= top(group)) {
+          grid.style.height = grid.scrollHeight - top(lastPage) + 'px';
+          grid.scrollTop = top(lastPage);
+        } else {
+          const prev = group.previousElementSibling;
+          grid.scrollTop = prev && group.offsetHeight + top(group) - top(prev) <= height ? top(prev) : top(group);
+        }
+      }
+      function playLevel(n) {
+        if (levelsFrom.closest('#pauseCard, #winCard')) recordRun();
+        selected = n;
+        start();
+      }
+      function closeLevels() {
+        card(levelsFrom.closest('.card').id);
+        levelsFrom.focus({ preventScroll: true });
+      }
+      for (const btn of document.querySelectorAll('.openLevels')) {
+        if (btn.classList.contains('ghost')) {
+          btn.innerHTML =
+            '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>';
+        }
+        btn.onclick = openLevels;
+      }
+      $('closeLevels').onclick = closeLevels;
       function card(next) {
         mode = next;
         const show = mode !== 'play';
@@ -4005,15 +4403,18 @@
         ctx.fill();
         pop();
       }
-      function finishGame(quit = false) {
-        resetInputs();
+      function recordRun() {
         window.__lastRun = { score: g.points, time: g.time };
-        const record = g.points > g.bestAtStart;
-        $('newBest').hidden = !record;
-        $('endBest').hidden = record || g.points === prefs.best;
         prefs.best = max(g.points, prefs.best);
         prefs.plays++;
         save();
+      }
+      function finishGame(quit = false) {
+        resetInputs();
+        recordRun();
+        const record = g.points > g.bestAtStart;
+        $('newBest').hidden = !record;
+        $('endBest').hidden = record || g.points === prefs.best;
         $('endScore').textContent = g.points.toLocaleString('en-GB');
         $('endBest').textContent = 'Best ' + prefs.best.toLocaleString('en-GB');
         $('chain').textContent = g.maxChain + '×';
@@ -4087,7 +4488,7 @@
       };
       $('quit').onclick = () => finishGame(true);
       $('home').onclick = () => {
-        selected = 1;
+        selected = prefs.resume ?? prefs.top;
         card('startCard');
       };
       $('nextBtn').onclick = advance;
@@ -4097,6 +4498,17 @@
         if (mode !== 'play') {
           if (e.repeat) {
             if (k === 'Space' || k === 'Enter') e.preventDefault();
+            return;
+          }
+          if (mode === 'levelsCard') {
+            if (k === 'Escape') closeLevels();
+            const delta = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -5, ArrowDown: 5 }[k];
+            if (delta && document.activeElement.matches('.level')) {
+              e.preventDefault();
+              const tiles = [...$('levelGrid').querySelectorAll('.level')];
+              const i = tiles.indexOf(document.activeElement);
+              tiles[clamp(i + delta, 0, tiles.length - 1)].focus();
+            }
             return;
           }
           if (mode === 'pauseCard' && (k === 'KeyP' || k === 'Escape')) {
@@ -4180,6 +4592,7 @@
       });
       addEventListener('resize', () => {
         fitView();
+        if (mode === 'levelsCard') fitLevels();
         render();
       });
       function frame(now) {
