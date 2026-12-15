@@ -62,7 +62,7 @@ const allGames: Game[] = [
     description:
       'Steer your paddle under bouncing bubbles. Catch the halves as they split, watch for pink bubbles and chase perfect streaks across 20 rooms and endless remixes.',
     addedAt: '2026-12-15',
-    controls: 'steer',
+    controls: 'arrows',
   },
   {
     slug: 'snowball',

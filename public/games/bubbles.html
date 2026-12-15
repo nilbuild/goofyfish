@@ -65,7 +65,6 @@
         width: 100%;
         height: 100%;
         display: block;
-        cursor: pointer;
       }
       button {
         font: inherit;
@@ -425,8 +424,24 @@
         overscroll-behavior: contain;
         touch-action: pan-y;
         padding: 0 12px 6px;
-        scrollbar-width: thin;
-        scroll-padding-block: 12px;
+        scroll-padding-block: 24px 38px;
+      }
+      @media (forced-colors: none) {
+        #levelGrid,
+        #overlay {
+          scrollbar-width: none;
+          mask-image: linear-gradient(
+            to bottom,
+            transparent,
+            black var(--fade-top, 0px),
+            black calc(100% - var(--fade-bottom, 0px)),
+            transparent
+          );
+        }
+        #levelGrid::-webkit-scrollbar,
+        #overlay::-webkit-scrollbar {
+          display: none;
+        }
       }
       .world {
         display: grid;
@@ -584,6 +599,12 @@
         margin: 0 0 24px;
         color: #535659;
         font-size: 14px;
+        column-gap: 18px;
+      }
+      .keys span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
       }
       .foot {
         margin-top: 16px;
@@ -863,7 +884,7 @@
         <canvas id="cover" width="810" height="420" aria-hidden="true"></canvas>
         <h1 class="title">Bubble Bonk</h1>
         <p class="tag">Split the big ones. Pop the little ones!</p>
-        <div class="keys" id="keys"><kbd>← →</kbd> or move your mouse</div>
+        <div class="keys" id="keys"></div>
         <div class="actions">
           <button class="btn primary" id="playBtn">
             <span id="playLabel">Play</span><kbd class="kbd-only">Space</kbd></button
@@ -1754,6 +1775,9 @@
         last = 0,
         g;
       const keys = new Set();
+      const moveKeys = ['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'];
+      const baseSpeed = BOT ? 545 : 660;
+      const sprintSpeed = 960;
       let pointer = null,
         drag = null;
       function resetInput() {
@@ -2083,14 +2107,17 @@
         const dir =
           Number(keys.has('ArrowRight') || keys.has('KeyD')) - Number(keys.has('ArrowLeft') || keys.has('KeyA'));
         const target = BOT ? g.aim : pointer;
-        const speed = BOT ? 545 : 660;
+        const sprint = keys.has('ShiftLeft') || keys.has('ShiftRight');
+        const speed = sprint && !BOT ? sprintSpeed : baseSpeed;
         const wish = target == null ? dir * speed : clamp((target - g.x) * 17, -speed, speed);
         g.vx = lerp(g.vx, wish, 1 - Math.exp(-dt * 27));
         g.x = clamp(g.x + g.vx * dt, half(), W - half());
-        g.run = lerp(g.run, abs(g.vx) / speed, 1 - Math.exp(-dt * 13));
-        g.stride += g.run * dt * 16;
+        const effort = clamp(g.vx / baseSpeed, -1, 1);
+        const extraPace = clamp((abs(g.vx) - baseSpeed) / (sprintSpeed - baseSpeed), 0, 1);
+        g.run = lerp(g.run, abs(effort), 1 - Math.exp(-dt * 13));
+        g.stride += g.run * dt * (16 + 5 * extraPace);
         // Ease the weight transfer separately from the quick paddle response.
-        g.lean = lerp(g.lean, g.vx / speed, 1 - Math.exp(-dt * 11));
+        g.lean = lerp(g.lean, effort, 1 - Math.exp(-dt * 11));
         if (g.rest) {
           g.rest = max(0, g.rest - dt);
           if (!g.rest) wave();
@@ -2522,6 +2549,20 @@
         ctx.globalAlpha = 1;
         pop();
       }
+      // Fade only the edges that have more content beyond them.
+      function updateFades(el) {
+        const below = el.scrollHeight - el.clientHeight - el.scrollTop;
+        const limit = el.clientHeight / 5;
+        el.style.setProperty('--fade-top', clamp(el.scrollTop, 0, min(limit, 20)) + 'px');
+        el.style.setProperty('--fade-bottom', clamp(below, 0, min(limit, 36)) + 'px');
+      }
+      const fadeObserver = new ResizeObserver((entries) => {
+        for (const { target } of entries) updateFades(target);
+      });
+      for (const el of [$('levelGrid'), $('overlay')]) {
+        el.addEventListener('scroll', () => updateFades(el), { passive: true });
+        fadeObserver.observe(el);
+      }
       let levelsFrom;
       function openLevels(event) {
         levelsFrom = event.currentTarget;
@@ -2569,9 +2610,12 @@
         const height = grid.clientHeight;
         if (group.offsetHeight > height) {
           tile.scrollIntoView({ block: 'nearest' });
+          updateFades(grid);
           return;
         }
-        const top = (el) => el.offsetTop - grid.firstElementChild.offsetTop;
+        // Leave the previous row's gap under the fade so world icons stay clear.
+        const inset = Math.min(16, height - group.offsetHeight);
+        const top = (el) => max(0, el.offsetTop - grid.firstElementChild.offsetTop - inset);
         // Near the end, fit as many complete worlds as possible above Endless.
         const lastPage = [...grid.children].find((el) => grid.scrollHeight - top(el) <= height);
         if (lastPage && top(lastPage) <= top(group)) {
@@ -2579,8 +2623,10 @@
           grid.scrollTop = top(lastPage);
         } else {
           const prev = group.previousElementSibling;
-          grid.scrollTop = prev && group.offsetHeight + top(group) - top(prev) <= height ? top(prev) : top(group);
+          grid.scrollTop =
+            prev && group.offsetHeight + inset + top(group) - top(prev) <= height ? top(prev) : top(group);
         }
+        updateFades(grid);
       }
       function playLevel(n) {
         start(n);
@@ -2614,10 +2660,13 @@
             prefs.best || totalStars()
               ? 'Best ' + prefs.best.toLocaleString() + ' · ' + totalStars() + ' / ' + starGoal + ' stars'
               : '';
-          $('keys').innerHTML = touch.matches ? 'Drag anywhere to move' : '<kbd>← →</kbd> or move your mouse';
+          $('keys').innerHTML = touch.matches
+            ? 'Drag anywhere to move'
+            : '<span><kbd>← →</kbd> Move</span><span><kbd>Shift</kbd> Run</span>';
           drawCover();
         }
         if (mode === 'pauseCard') $('where').textContent = 'Room ' + g.n + ' · ' + g.title;
+        if (!playing) updateFades($('overlay'));
         if (playing) {
           refresh();
           render();
@@ -2803,7 +2852,8 @@
         }
         if (mode === 'play') {
           if (k === 'KeyM' && !e.repeat) $('sound').click();
-          if (['ArrowLeft', 'ArrowRight', 'KeyA', 'KeyD'].includes(k)) {
+          if (k === 'ShiftLeft' || k === 'ShiftRight') keys.add(k);
+          if (moveKeys.includes(k)) {
             keys.add(k);
             pointer = null;
             e.preventDefault();
@@ -2824,12 +2874,13 @@
       });
       addEventListener('keyup', (e) => keys.delete(e.code));
       function steer(e) {
-        if (mode !== 'play' || (drag !== e.pointerId && e.pointerType !== 'mouse')) return;
+        if (mode !== 'play' || drag !== e.pointerId) return;
+        if (moveKeys.some((key) => keys.has(key))) return;
         const x = clamp((e.clientX - cam.x) / cam.s, 0, W);
         pointer = x;
       }
       cv.onpointerdown = (e) => {
-        if (mode === 'play') {
+        if (mode === 'play' && e.pointerType === 'touch' && e.isPrimary) {
           e.preventDefault();
           drag = e.pointerId;
           cv.setPointerCapture(drag);
