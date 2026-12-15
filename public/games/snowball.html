@@ -17,7 +17,7 @@
         --soft: #a3a3a3;
         --faint: #d4d4d4;
         --line: #ededed;
-        --dot: rgba(31, 41, 55, 0.13);
+        --dot: rgba(31, 41, 55, 0.09);
         --chip: #f5f5f5;
         --ring: rgba(0, 0, 0, 0.06);
         --butter: #fde68a;
@@ -317,26 +317,6 @@
           color: var(--ink);
         }
       }
-      .result {
-        display: flex;
-        align-items: flex-end;
-        gap: 36px;
-        margin: 22px 0 28px;
-      }
-      .result .label {
-        margin-top: 8px;
-      }
-      #endScore {
-        font-size: 72px;
-        line-height: 0.8;
-        font-variant-numeric: tabular-nums;
-        display: block;
-      }
-      #endBest {
-        font-size: 32px;
-        line-height: 0.9;
-        font-variant-numeric: tabular-nums;
-      }
       #toast {
         position: fixed;
         left: 50%;
@@ -388,17 +368,6 @@
           font-size: 13px;
         }
       }
-      #reward {
-        margin: -4px 0 14px;
-      }
-      .hat {
-        font-size: 14px;
-        margin-top: 8px;
-        padding: 5px 12px;
-        border-radius: 15px;
-        background: #fff5cf;
-        color: #78350f;
-      }
       @font-face {
         font-family: 'Balsamiq Sans';
         font-display: swap;
@@ -448,7 +417,7 @@
       }
       .title {
         letter-spacing: -1.2px;
-        font-size: 39px;
+        font-size: 35px;
         -webkit-text-stroke: 1px;
       }
       h2 {
@@ -464,10 +433,9 @@
         margin: 12px 0 16px;
         text-wrap: balance;
       }
-      #cover,
-      #endArt {
-        max-width: 315px;
-        margin: 0 auto 5px;
+      #cover {
+        max-width: 245px;
+        margin: 0 auto 10px;
       }
       .keys {
         font-size: 14px;
@@ -483,25 +451,6 @@
       .keys kbd {
         font-size: 13px;
         padding: 3px 6px;
-      }
-      .pair {
-        display: flex;
-        gap: 4px;
-        border-radius: 12px;
-        background: #f3f4f5;
-        padding: 4px;
-      }
-      .pair button {
-        flex: 1;
-        font-size: 15px;
-        color: #565659;
-        border-radius: 9px;
-        padding: 7px;
-      }
-      .pair button[aria-pressed='true'] {
-        color: #171717;
-        background: white;
-        box-shadow: 0 1px 4px #0002;
       }
       .btn.primary {
         width: 100%;
@@ -521,65 +470,75 @@
         color: #747777;
         font-size: 14px;
       }
-      .row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
+      /* A single score, with the other run details kept together below it. */
+      #overlay:has(#startCard.show) {
+        background: rgba(232, 238, 244, 0.58);
+        backdrop-filter: blur(2px);
+      }
+      #overlay:has(#winCard.show),
+      #overlay:has(#endCard.show) {
+        background: rgba(239, 244, 248, 0.73);
+        backdrop-filter: blur(4px);
+      }
+      #endCard {
+        padding: 28px 32px 18px;
+        width: min(384px, 100%);
+      }
+      #endArt {
+        max-width: 156px;
+        margin: 0 auto 12px;
+      }
+      #reason {
+        font-size: 21px;
+        -webkit-text-stroke: 0;
       }
       .result {
-        gap: 14px;
-        align-items: center;
-        justify-content: space-around;
-        margin: 23px 0 14px;
+        display: flex;
+        justify-content: center;
+        align-items: baseline;
+        gap: 8px;
+        margin: 13px auto 8px;
+        color: #646972;
+        font-size: 16px;
       }
       #endScore {
-        font-size: clamp(36px, 10vw, 53px);
+        font-size: clamp(38px, 10vw, 52px);
+        letter-spacing: -1.5px;
+        line-height: 1.06;
+        color: var(--ink);
       }
-      #chain {
-        font-size: 27px;
-      }
-      #hills {
-        margin: 12px 0 18px;
-      }
-      #hills h3 {
-        font-weight: 400;
+      #endBest {
+        color: #656a70;
         font-size: 15px;
-        margin: 14px 0 6px;
-        text-align: left;
+        line-height: 22px;
       }
-      #hills > div {
+      .stats {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 6px;
+        grid-template-columns: repeat(3, 1fr);
+        margin: 23px 0 26px;
+        padding-top: 21px;
+        border-top: 1px solid #e9ebed;
       }
-      #hills button {
-        border-radius: 11px;
-        border: 1.6px solid #21202955;
-        padding: 6px 0;
-        font-size: 21px;
-      }
-      #hills button:disabled {
-        background: #f5f5f5;
-        color: #a1a4a7;
-        border-color: #e5e5e5;
-      }
-      #hills button:not(:disabled):hover {
-        border-color: var(--ink);
-        background: #fff3be;
-      }
-      #hills button.current {
-        border-color: var(--ink);
-        background: #fff3be;
-      }
-      #hills small {
+      .stats span {
         display: block;
-        font-size: 12px;
-        line-height: 1.2;
-        letter-spacing: 0.3px;
-        color: #ddd;
+        font-size: 20px;
+        line-height: 1.1;
       }
-      #hills small b {
-        color: #faaf18;
+      .stats .label {
+        margin-top: 7px;
+        color: #666b71;
+      }
+      #endCard .btn.primary {
+        font-size: 17px;
+        -webkit-text-stroke: 0;
+      }
+      #endCard .link {
+        margin-top: 11px;
+        font-size: 14px;
+        color: #555b62;
+      }
+      #endCard .link:hover {
+        color: var(--amber);
       }
       #hud {
         padding: 0;
@@ -610,8 +569,7 @@
         margin-top: 7px;
         text-align: center;
       }
-      #hill,
-      #banner {
+      #hill {
         position: fixed;
         left: 50%;
         transform: translateX(-50%);
@@ -628,8 +586,7 @@
         vertical-align: 2px;
         margin-right: 4px;
       }
-      #goal,
-      #next {
+      #goal {
         font-size: 14px;
         color: #666;
         margin-top: 5px;
@@ -654,23 +611,51 @@
         padding: 8px 15px;
         bottom: max(env(safe-area-inset-bottom), 10px);
       }
-      #banner {
-        top: 46%;
-        transform: translate(-50%, -50%);
-        padding: 20px 28px;
-        border: 1.8px solid var(--ink);
-        box-shadow: 0 4px 0 #1f232923;
-        min-width: 255px;
+      #winCard {
+        width: min(350px, 100%);
+        padding: 28px;
+      }
+      #win {
+        font-size: 26px;
+      }
+      #bonus {
+        font-size: 17px;
+        color: var(--umber);
+      }
+      #preview {
+        margin: 22px 0 18px;
+        border-top: 1px solid #e9ebed;
+        padding-top: 17px;
+      }
+      #next {
+        font-size: 17px;
+        color: var(--ink);
+      }
+      #challenge {
+        font-size: 15px;
+        color: #656b71;
+        line-height: 1.35;
+        text-wrap: balance;
+        margin-top: 5px;
+      }
+      #record {
+        margin: 16px 0 3px;
+      }
+      #startCard {
+        padding-bottom: 25px;
       }
       #medals {
-        font-size: 32px;
-        color: #eaeaea;
-        letter-spacing: 6px;
-        margin: 5px 0 2px;
-        -webkit-text-stroke: 1.4px var(--ink);
+        display: flex;
+        justify-content: center;
+        gap: 9px;
+        margin: 12px 0;
+        font-size: 27px;
+        color: #e4e6ea;
+        -webkit-text-stroke: 1px #757b83;
       }
       #medals b {
         color: var(--butter-hi);
+        -webkit-text-stroke-color: var(--ink);
       }
       #tools {
         display: flex;
@@ -728,7 +713,6 @@
         background: var(--butter-soft);
       }
       @media (hover: none), (pointer: coarse) {
-        #party,
         .keys,
         .kbd-only {
           display: none;
@@ -756,6 +740,15 @@
         }
       }
       @media (max-width: 420px) {
+        #endCard {
+          padding-inline: 18px;
+        }
+        #endScore {
+          font-size: 38px;
+        }
+        .stats .label {
+          font-size: 12px;
+        }
         .card {
           padding: 16px 18px;
         }
@@ -764,15 +757,6 @@
         }
         .btn.primary {
           font-size: 17px;
-        }
-        #hills small {
-          font-size: 10px;
-        }
-        #hills button {
-          font-size: 18px;
-        }
-        #hills > div {
-          gap: 4px;
         }
         .link {
           font-size: 14px;
@@ -785,9 +769,8 @@
         .card {
           padding: 14px 20px;
         }
-        #cover,
-        #endArt {
-          width: 43%;
+        #cover {
+          max-width: 43%;
         }
         .title {
           font-size: 28px;
@@ -800,16 +783,6 @@
         }
         .btn {
           height: 42px;
-        }
-        .result {
-          margin: 8px 0;
-        }
-        #hills button {
-          font-size: 17px;
-          padding: 3px 0;
-        }
-        #hills h3 {
-          margin: 8px 0 3px;
         }
       }
       @media (max-height: 510px) {
@@ -863,6 +836,13 @@
         #endArt {
           display: none;
         }
+        #endCard {
+          padding-block: 16px 8px;
+        }
+        #endCard .stats {
+          margin: 14px 0 18px;
+          padding-top: 13px;
+        }
       }
       @media (prefers-reduced-motion: reduce) {
         * {
@@ -897,57 +877,63 @@
       <section id="startCard" class="panel card show">
         <canvas id="cover" width="930" height="390"></canvas>
         <h1 class="title">Snowball Panic</h1>
-        <p class="tag">Roll up every puff on the hill.<br />Hold to pack a bigger snowball!</p>
-        <div class="pair" id="party" role="group" aria-label="Players">
-          <button aria-pressed="true">Solo</button><button aria-pressed="false">Two players</button>
+        <p class="tag">Roll up every puff on the hill!</p>
+        <div class="keys" id="keys">
+          <span><kbd>← →</kbd> Move</span><span><kbd>↑</kbd> Jump</span><span><kbd>Space</kbd> Roll</span>
         </div>
-        <div class="keys" id="keys"></div>
         <div class="actions">
           <button class="btn primary" id="playBtn">
             <span id="playLabel">Play</span> <kbd class="kbd-only">Space</kbd>
           </button>
         </div>
-        <button class="link mapBtn"></button>
         <div class="foot" id="record"></div>
-        <div id="wardrobe" hidden><button class="hat" id="hat"></button></div>
       </section>
-      <section class="panel card" id="levelCard">
-        <h2>Pick a hill</h2>
-        <p class="tag">Clear the hill to earn a star. Grab the gold star and finish unharmed for two more.</p>
-        <div id="hills"></div>
-        <div class="foot" id="reward"></div>
-        <button class="link" id="lap" hidden></button>
-        <button class="btn primary" id="back">Back</button>
+      <section class="panel card" id="winCard" aria-labelledby="win">
+        <h2 id="win"></h2>
+        <div id="medals" role="img"></div>
+        <div id="bonus"></div>
+        <div id="preview">
+          <div id="next"></div>
+          <div id="challenge"></div>
+        </div>
+        <button class="btn primary" id="nextBtn">
+          <span id="nextLabel">Next hill</span><kbd class="kbd-only">Space</kbd>
+        </button>
       </section>
       <section class="panel card" id="pauseCard">
         <h2>Snow break</h2>
         <div id="where" class="foot"></div>
         <div class="keys" id="remind"></div>
         <div class="foot" id="moveTip"></div>
-        <p class="tag">Jump twice to climb. Roll snowballs down the ledges for a chain.</p>
+        <p class="tag">Jump twice to climb. Hold to pack a bigger roll.</p>
+        <p class="foot">
+          Earn a star for clearing the hill, one for collecting the gold star and one for going unharmed.
+        </p>
         <div class="actions">
           <button class="btn primary" id="resume">Resume <kbd class="kbd-only">Space</kbd></button>
         </div>
         <button class="link" id="quit">End run</button>
       </section>
       <section class="panel card" id="endCard">
-        <div class="row"><span id="reason">Snowed in!</span><span class="chip" id="newBest">New best</span></div>
-        <div class="result">
+        <canvas id="endArt" width="584" height="236" aria-hidden="true"></canvas>
+        <h2 id="reason">Snowed in!</h2>
+        <div class="result"><span id="endScore"></span> points</div>
+        <span class="chip" id="newBest">New best</span>
+        <span id="endBest"></span>
+        <div class="stats">
           <div>
-            <span id="endScore"></span>
-            <div class="label">Score</div>
-          </div>
-          <div>
-            <span id="endBest"></span>
-            <div class="label">Best</div>
+            <span id="round"></span>
+            <div id="clearsLabel" class="label">Hills cleared</div>
           </div>
           <div>
             <span id="chain"></span>
             <div class="label">Best chain</div>
           </div>
+          <div>
+            <span id="starTotal"></span>
+            <div class="label">Total stars</div>
+          </div>
         </div>
-        <canvas id="endArt" width="930" height="390"></canvas>
-        <p class="tag" id="round"></p>
         <div class="actions">
           <button class="btn primary" id="againBtn"><span id="retry"></span> <kbd class="kbd-only">Space</kbd></button>
           <button class="btn ghost" id="shareBtn" title="Save a score card" aria-label="Save a score card">
@@ -956,7 +942,7 @@
             </svg>
           </button>
         </div>
-        <div class="row"><button class="link mapBtn"></button><button id="home" class="link">Main menu</button></div>
+        <button id="home" class="link">Main menu</button>
       </section>
     </div>
     <div id="tools" hidden>
@@ -969,11 +955,6 @@
       <button class="panel" id="pause" title="Pause (P)" aria-label="Pause">
         <svg viewBox="0 0 24 24"><path d="M8 6v12M16 6v12" stroke-width="3" /></svg>
       </button>
-    </div>
-    <div id="banner" class="panel" hidden>
-      <h2 id="win"></h2>
-      <div id="medals"></div>
-      <div id="next"></div>
     </div>
     <div id="pad" hidden>
       <div>
@@ -1027,7 +1008,7 @@
       const LIMB = 5,
         ARM = 4.2,
         TORSO = 8.5,
-        HEAD_R = 10.1,
+        HEAD_R = 11.3,
         FAR = '#9a9a9a';
       const BASE = {
         face: 1,
@@ -1439,6 +1420,9 @@
       // A ledge is [left, right, height in steps, occupants, optional feature].
       // Occupants are spread along its surface. The floor leaves a safe start pocket.
       // p = puff, j = jumper, h = helmet, s = sneezer, f = flyer, K/Q/Y = bosses.
+      // d = skater, b = berry (splits into m = minis), g = golden puff.
+      // A + marks puffs that arrive in a second wave.
+      // Each hill ends with the star ledge index and its short introduction.
       const hills = [
         [
           'First Flurry',
@@ -1449,10 +1433,11 @@
             [330, 630, 2, 'p'],
           ],
           2,
+          'Roll up every puff!',
         ],
         [
-          'Sundae Steps',
-          'pp',
+          'Skate Escape',
+          'pd',
           [
             [10, 340, 1, 'p'],
             [460, 920, 1, 'pp'],
@@ -1460,6 +1445,7 @@
             [655, 901, 3, 'p'],
           ],
           3,
+          'Skaters crouch before they dash!',
         ],
         [
           'Pogo Pass',
@@ -1472,6 +1458,7 @@
             [690, 950, 3, 'j'],
           ],
           3,
+          'Springs launch you and your snowballs!',
         ],
         [
           'Hat Trick',
@@ -1480,9 +1467,10 @@
             [240, 708, 1, 'pph'],
             [10, 307, 2, 'j'],
             [646, 950, 2, 'hp'],
-            [327, 625, 3, 'p'],
+            [327, 625, 3, 'd'],
           ],
           3,
+          'Charge a big roll to crack helmets.',
         ],
         [
           'King Pudding',
@@ -1493,29 +1481,32 @@
             [311, 644, 2, 'p'],
           ],
           2,
+          'Jump over King Pudding’s shockwaves.',
         ],
         [
-          'The Slow Lift',
-          'hp',
+          'Berry Lift',
+          'bp',
           [
             [50, 320, 1, 'j'],
             [563, 820, 1, 'ph', 'move'],
-            [273, 624, 2, 'jp', 'move'],
+            [273, 624, 2, 'b', 'move'],
             [45, 268, 3, 'p'],
             [693, 914, 3, 'j'],
           ],
           4,
+          'Small rolls split berries in two. Pack a big one!',
         ],
         [
           'Sniffle Station',
           'pj',
           [
-            [304, 711, 1, 'ppp', 'move'],
-            [0, 222, 2, 's'],
-            [741, 960, 2, 's'],
-            [331, 604, 3, 'hp'],
+            [304, 711, 1, 'dp', 'move'],
+            [0, 222, 2, '+s'],
+            [741, 960, 2, '+s'],
+            [331, 604, 3, '+hp'],
           ],
           3,
+          'Two waves! Roll through sneezes to block them.',
         ],
         [
           'Cloud Nine',
@@ -1528,18 +1519,20 @@
             [642, 873, 3, 'p', 'move'],
           ],
           2,
+          'Catch the winged puffs in midair.',
         ],
         [
-          'Double Dutch',
-          'jp',
+          'Gold Rush',
+          'dg',
           [
             [144, 360, 1, 'h', 'move'],
             [607, 820, 1, 'j', 'move'],
-            [247, 713, 2, 'fps'],
+            [247, 713, 2, 'fs'],
             [0, 227, 3, 'j'],
             [746, 960, 3, 'h'],
           ],
           4,
+          'Catch the golden puff to freeze its friends!',
         ],
         [
           'Queen Whisk',
@@ -1550,18 +1543,20 @@
             [337, 630, 2, 'Q', 'move'],
           ],
           2,
+          'Catch the queen between jumps.',
         ],
         [
           'Split Scoop',
           'js',
           [
-            [85, 315, 1, 'hp', 'move'],
-            [618, 905, 1, 'pj'],
+            [85, 315, 1, 'b', 'move'],
+            [618, 905, 1, 'b'],
             [325, 620, 2, 'fh'],
             [5, 262, 3, 'j'],
             [674, 934, 3, 's'],
           ],
           3,
+          'Send a snowball through the purple gate.',
         ],
         [
           'Pinball Peak',
@@ -1572,47 +1567,50 @@
             [755, 960, 1, 'j'],
             [150, 384, 2, 'fh', 'move'],
             [596, 800, 2, 'p', 'move'],
-            [318, 641, 3, 'sp'],
+            [318, 641, 3, 'sd'],
           ],
           5,
+          'Roll onto the spring for a pinball chain!',
         ],
         [
           'Over the Moon',
           'fh',
           [
-            [218, 713, 1, 'php', 'move'],
+            [218, 713, 1, 'bhd', 'move'],
             [20, 251, 2, 's', 'spring'],
             [705, 940, 2, 'f'],
             [336, 630, 3, 'jj', 'move'],
           ],
           1,
+          'Low gravity! Float between the lifts.',
         ],
         [
           'Brain Freeze',
-          'ppsj',
+          'dsj',
           [
-            [24, 380, 1, 'hj'],
-            [569, 914, 1, 'hp'],
-            [300, 630, 2, 'sf', 'move'],
-            [21, 218, 3, 'f'],
-            [748, 938, 3, 's'],
+            [24, 380, 1, '+g'],
+            [569, 914, 1, 'b'],
+            [300, 630, 2, '+sf', 'move'],
+            [21, 218, 3, '+f'],
+            [748, 938, 3, '+s'],
           ],
           4,
+          'Freeze the second wave before the blizzard!',
         ],
         [
           'The Big Chill',
           'Y',
           [
             [21, 290, 1, 'j', 'spring'],
-            [666, 938, 1, 'p', 'spring'],
+            [666, 938, 1, 'd', 'spring'],
             [330, 628, 2, 's', 'move'],
           ],
           2,
+          'Dodge the ice and topple the Yeti.',
         ],
       ];
-      const regions = ['Sugarpine Valley', 'Tangerine Resort', 'Moonbell Peak'];
       const prefs = Object.assign(
-        { hat: 0, best: 0, top: 1, badges: [], quiet: false, plays: 0 },
+        { best: 0, top: 1, badges: [], quiet: false, plays: 0 },
         TEST ? {} : store.get('life', {}),
       );
       const save = () => store.set('life', prefs);
@@ -1623,11 +1621,9 @@
       const motion = matchMedia('(prefers-reduced-motion: reduce)');
       let g,
         mode = 'startCard',
-        selected = 1,
-        team = 1,
+        selected = prefs.resume ?? prefs.top,
         clock = 0,
-        last = 0,
-        from = 'startCard';
+        last = 0;
       const floorY = 540,
         step = 127,
         W = 960;
@@ -1636,7 +1632,7 @@
       function spawn(kind, p, x, dir) {
         const boss = bosses[kind],
           hp = boss ? boss + min(12, g.lap * 2) : kind === 'h' ? 2 : 1;
-        const r = boss ? 43 : kind === 'j' ? 19 : kind === 's' ? 23 : 21;
+        const r = boss ? 43 : ({ j: 19, s: 23, b: 27, m: 14, g: 18 }[kind] ?? 21);
         return {
           kind,
           p,
@@ -1647,7 +1643,8 @@
           hp,
           maxHp: hp,
           age: g.random() * 3,
-          speed: (kind === 's' ? 31 : kind === 'h' ? 46 : kind === 'f' ? 92 : 54 + g.random() * 18) * g.speed,
+          speed: ({ s: 31, h: 46, f: 92, b: 40, m: 67, g: 114, d: 52 }[kind] ?? 54 + g.random() * 18) * g.speed,
+          dash: 0,
           delay: 1.2 + 1.6 * g.random(),
           flash: 0,
           hurt: 0,
@@ -1656,10 +1653,9 @@
           stun: 0,
         };
       }
-      function hero(i) {
+      function hero() {
         return {
-          i,
-          x: 90 + i * 80,
+          x: 90,
           y: floorY,
           vx: 0,
           vy: 0,
@@ -1685,17 +1681,20 @@
       }
       function loadHill(n) {
         const index = mapIndex(n),
-          [name, ground, layout, star] = hills[index];
+          [name, ground, layout, star, challenge] = hills[index];
         const lap = floor((n - 1) / hills.length);
         Object.assign(g, {
           n,
           index,
           name,
+          challenge,
+          moon: index === 12,
+          chill: 0,
           region: floor(index / 5),
           lap,
           speed: 1 + index * 0.044 + min(1.2, lap * 0.18),
           age: 0,
-          clear: 0,
+          clear: false,
           dead: 0,
           shake: 0,
           freeze: 0,
@@ -1704,6 +1703,8 @@
           bits: [],
           words: [],
           mobs: [],
+          reserve: [],
+          wave: 0,
           balls: [],
           bad: [],
           items: [],
@@ -1733,20 +1734,25 @@
           };
           g.plats.push(p);
           const left = row ? l : 356;
-          for (let j = 0; j < pack.length; j++) {
-            let kind = pack[j];
-            if (lap && kind === 'p' && j === 0) kind = ['h', 'j', 'f', 's'][(lap + row + index) % 4];
-            const e = spawn(kind, p, left + ((r - left) * (j + 0.5)) / pack.length, j % 2 ? 1 : -1);
-            g.mobs.push(e);
+          const later = pack.startsWith('+');
+          const kinds = later ? pack.slice(1) : pack;
+          for (let j = 0; j < kinds.length; j++) {
+            let kind = kinds[j];
+            if (lap && kind === 'p' && j === 0) kind = ['h', 'd', 'j', 'b', 'f', 's'][(lap + row + index) % 6];
+            const e = spawn(kind, p, left + ((r - left) * (j + 0.5)) / kinds.length, j % 2 ? 1 : -1);
+            if (later) g.reserve.push(e);
+            else g.mobs.push(e);
             if (isBoss(e)) g.boss = e;
           }
         }
         const ledge = g.plats[star + 1];
         g.star = { p: ledge, x: ledge.l + ledge.width * 0.5, y: ledge.y - 76 };
-        g.players = Array.from({ length: team }, (_, i) => hero(i));
+        g.player = hero();
         g.par = g.boss ? 45 : n === 1 ? 52 : max(23, 40 - n);
+        if (index === 13) g.par = 18;
         g.nextStorm = g.par;
-        g.dropAt = Math.ceil(g.mobs.length / 2);
+        g.dropAt = Math.ceil((g.mobs.length + g.reserve.length) / 2);
+        if (g.reserve.length) g.wave = 1;
 
         // On Moonbell Peak a ground roll can emerge on a high ledge.
         g.gate =
@@ -1760,12 +1766,16 @@
         g = {
           bestAtStart: prefs.best,
           points: 0,
-          lives: team === 2 ? 5 : 3,
+          lives: 3,
           time: 0,
           maxChain: 0,
           clears: 0,
           random: mulberry(floor(Math.random() * 4294967295)),
         };
+        if (selected !== (prefs.resume ?? prefs.top)) {
+          prefs.resume = selected;
+          save();
+        }
         loadHill(selected);
         card('play');
         last = performance.now();
@@ -1917,7 +1927,7 @@
         }
         const was = h.y;
         h.x = clamp(h.x + h.vx * dt, 16, W - 16);
-        h.vy = min(890, h.vy + 1460 * dt);
+        h.vy = min(890, h.vy + (g.moon ? 850 : 1460) * dt);
         h.y += h.vy * dt;
         if (h.y < 76) {
           h.y = 76;
@@ -1942,7 +1952,7 @@
         } else h.on = null;
         h.walk += abs(h.vx) * dt * 0.043;
         h.run = lerp(h.run, min(1, abs(h.vx) / 272), min(1, dt * 14));
-        h.air = lerp(h.air, h.on ? 0 : 1, min(1, dt * 17));
+        h.air = lerp(h.air, h.on ? 0 : 1, min(1, dt * 13));
         h.pack = lerp(h.pack, min(1, h.charge * 4), dt * 15);
         movePose(h, dt);
         if (!g.taken && hypot(h.x - g.star.x, h.y - 35 - g.star.y) < 51) {
@@ -1957,7 +1967,7 @@
           if (!item.gone && hypot(h.x - item.x, h.y - 32 - item.y) < 44) {
             item.gone = true;
             g.points += 75;
-            if (item.type === 'heart') g.lives = min(team === 2 ? 5 : 3, g.lives + 1);
+            if (item.type === 'heart') g.lives = min(3, g.lives + 1);
             if (item.type === 'shield') h.shield = 1;
             if (item.type === 'double') h.flurry = 9;
             word(
@@ -1979,6 +1989,28 @@
         if (e.hp <= 0 || e.hurt > 0 || b.last === e) return;
         b.last = e;
         const boss = isBoss(e);
+        if (e.kind === 'b' && b.power === 1) {
+          // Give the pair time to separate before another roll can catch them.
+          for (const dir of [-1, 1]) {
+            const x = clamp(e.x + dir * 16, e.p.l + 14, e.p.r - 14);
+            const mini = spawn('m', e.p, x, dir);
+            mini.hurt = 0.28;
+            mini.vy = -295;
+            mini.delay = 1;
+            g.mobs.push(mini);
+          }
+          b.life = e.hp = 0;
+          particles(e.x, e.y, 7, paints.b);
+          word(e.x, e.y - 36, 'Split!');
+          tune([550, 790], 0.065);
+          return;
+        }
+        if (e.kind === 'g') {
+          g.chill = 5;
+          g.bad = [];
+          particles(e.x, e.y, 10, GOLD);
+          tune([988, 1175, 1568], 0.08);
+        }
         e.hp -= b.power + (b.chain >= 2 ? 1 : 0);
         particles(e.x, e.y, 9, '#b9e7f7');
         e.flash = 0.16;
@@ -2026,7 +2058,7 @@
         if (b.glide > 0) {
           b.glide -= dt;
           if (g.plats.some((p) => p.row === g.gate.exit && b.x >= p.l && b.x <= p.r)) b.glide = 0;
-        } else b.vy += 1530 * dt;
+        } else b.vy += (g.moon ? 850 : 1530) * dt;
         b.y += b.vy * dt;
         const p = b.vy > 0 ? landAt(b.x, old, b.y + b.r, b.r * 0.16) : null;
         if (p) {
@@ -2034,6 +2066,13 @@
           b.vy = b.vy > 400 ? -b.vy * 0.22 : 0;
           if (p.type === 'spring' && abs(b.x - (p.l + p.r) * 0.5) < 26) {
             b.vy = -764;
+            if (g.index === 11) {
+              // The bumper launches the roll almost vertically through the middle gap.
+              b.vy = -920;
+              b.vx = sign(b.vx) * 132;
+              b.life = max(b.life, 2);
+              b.power = 2;
+            }
             note(355, 700, 0.12, 0.03);
           }
           if (b.t % 0.082 < dt) particles(b.x, b.y + b.r, 1, WHITE, 0.36);
@@ -2082,7 +2121,7 @@
         e.age += dt;
         e.flash = max(0, e.flash - dt);
         e.hurt = max(0, e.hurt - dt);
-        const target = g.players.reduce((a, b) => (abs(a.x - e.x) < abs(b.x - e.x) ? a : b));
+        const target = g.player;
         const dx = target.x - e.x;
         if (e.stun > 0) e.stun = max(0, e.stun - dt);
         else {
@@ -2130,6 +2169,28 @@
               }
             }
           } else {
+            if (kind === 'd') {
+              e.dash = max(0, e.dash - dt);
+              if (e.delay <= 0) {
+                if (!e.ready) {
+                  // Lock the direction during the crouch. Never bounce back at dash speed.
+                  e.dir = sign(dx) || e.dir;
+                  if (e.dir > 0 ? p.r - e.x < 66 : e.x - p.l < 66) e.dir *= -1;
+                  e.ready = true;
+                  e.wind = e.delay = 0.6;
+                } else {
+                  e.ready = false;
+                  e.dash = 0.52;
+                  e.delay = 2.45;
+                  note(540, 275, 0.12, 0.03);
+                }
+              }
+            }
+            if (kind === 'g' && e.delay <= 0 && !e.vy) {
+              e.dir = -sign(dx) || 1;
+              e.vy = -328;
+              e.delay = 1.65;
+            }
             if (kind === 's' && e.delay <= 0) {
               if (!e.ready) {
                 e.ready = true;
@@ -2141,8 +2202,8 @@
                 e.delay = 3.9 / g.speed + g.random() * 0.8;
               }
             }
-            if (kind === 'j' && e.delay <= 0 && !e.vy) {
-              e.vy = -366;
+            if ((kind === 'j' || kind === 'm') && e.delay <= 0 && !e.vy) {
+              e.vy = kind === 'm' ? -236 : -366;
               e.delay = 1.32 + g.random() * 1.22;
               if (abs(dx) < 310) e.dir = sign(dx) || 1;
             }
@@ -2156,8 +2217,10 @@
                 e.vy = 0;
               }
             }
-            e.x += p.dx + e.dir * e.speed * dt * (e.wind ? 0 : e.vy ? 1.85 : 1) * (g.hot ? 1.4 : 1);
+            const speed = e.wind ? 0 : e.dash ? min(465, e.speed * 6) : e.speed * (e.vy ? 1.85 : 1) * (g.hot ? 1.4 : 1);
+            e.x += p.dx + e.dir * speed * dt;
             if (e.x < p.l + e.r || e.x > p.r - e.r) {
+              e.dash = 0;
               e.x = clamp(e.x, p.l + e.r, p.r - e.r);
               e.dir = e.x > p.l + p.width / 2 ? -1 : 1;
             }
@@ -2176,28 +2239,46 @@
         g.words = g.words.filter((w) => w.t < 0.82);
         g.shake = max(0, g.shake - dt);
       }
+      function secondWave() {
+        g.wave = 2;
+        g.mobs = g.reserve;
+        g.reserve = [];
+        g.bad = [];
+        g.balls = [];
+        // Brief protection lets the player escape a newly occupied ledge.
+        g.player.inv = max(g.player.inv, 1.35);
+        for (const e of g.mobs) {
+          e.x += e.p.l - e.p.base;
+          e.vy = -240;
+          particles(e.x, e.y, 6);
+        }
+        word(W / 2, 105, 'Final wave!', AMBER);
+        tune([440, 587, 880], 0.09);
+        refresh();
+      }
       function cleared() {
-        g.clear = 2.25;
+        g.clear = true;
         const badge = 1 | (g.taken ? 2 : 0) | (!g.damage ? 4 : 0);
         g.badge = badge;
         g.clears++;
         const bonus = round(max(0, g.par - g.age)) * 10 + (!g.damage ? 250 : 0);
         g.points += bonus;
         g.bonus = bonus;
-        g.refill = (g.taken || g.n <= 2 || !!g.boss) && g.lives < (team === 2 ? 5 : 3);
+        g.refill = (g.taken || g.n <= 2 || !!g.boss) && g.lives < 3;
         if (g.refill) g.lives++;
-        const before = hatCount();
         prefs.badges[g.index] = (prefs.badges[g.index] || 0) | badge;
-        g.prize = hatCount() > before ? hatCount() - 1 : 0;
-        if (g.prize) prefs.hat = g.prize;
+        prefs.resume = g.n + 1;
+
         prefs.top = max(prefs.top, g.n + 1);
         prefs.best = max(prefs.best, g.points);
         save();
         tune([392, 494, 587, 784, 988, 1175], 0.088);
         g.bad = [];
         g.balls = [];
-        for (const h of g.players) h.charge = 0;
+        g.player.charge = 0;
+        resetInputs();
         refresh();
+        showWin();
       }
       function stepGame(dt) {
         fx(dt);
@@ -2211,42 +2292,17 @@
           if (g.dead <= 0) finishGame();
           return;
         }
-        if (g.clear > 0) {
-          for (const h of g.players) {
-            h.run *= Math.exp(-dt * 9);
-            h.air *= Math.exp(-dt * 9);
-            h.land = max(0, h.land - dt);
-            h.throwT = max(0, h.throwT - dt);
-            h.pack *= Math.exp(-dt * 10);
-            h.vy += dt * 1460;
-            const was = h.y;
-            h.y += h.vy * dt;
-            if (h.vy > 0) {
-              const p = landAt(h.x, was, h.y, 5);
-              if (p) {
-                h.y = p.y;
-                h.vy = 0;
-              }
-            }
-            movePose(h, dt);
-          }
-          g.clear -= dt;
-          if (g.clear <= 0) {
-            loadHill(g.n + 1);
-            pressed.clear();
-          }
-          return;
-        }
+        if (g.clear) return;
         g.time += dt;
         g.age += dt;
-        if (g.age > g.nextStorm) {
+        if (!g.chill && g.age > g.nextStorm) {
           if (!g.hot) {
             word(480, 91, 'Blizzard!', '#bc3942');
             g.hot = true;
             tune([311, 262, 220]);
           }
           g.nextStorm = g.age + max(1.24, 3.1 - (g.age - g.par) / 22);
-          for (const h of g.players) rain(h.x);
+          rain(g.player.x);
           for (let i = 0; i < min(6, 1 + floor((g.age - g.par) / 11)); i++) rain(g.random() * W);
         }
         for (const p of g.plats) {
@@ -2272,15 +2328,22 @@
           }
         }
         g.items = g.items.filter((i) => !i.gone && i.t < 10);
-        for (const h of g.players) player(h, BOT ? bot(h, dt) : readControls(h), dt);
-        for (const e of g.mobs) patrol(e, dt);
+        player(g.player, BOT ? bot(g.player, dt) : readControls(g.player), dt);
+        g.chill = max(0, g.chill - dt);
+        for (const e of g.mobs) {
+          if (g.chill) {
+            e.x += e.p.dx;
+            e.hurt = max(0, e.hurt - dt);
+            e.flash = max(0, e.flash - dt);
+          } else patrol(e, dt);
+        }
         // Neighbouring walkers turn away from one another instead of merging.
         for (let i = 0; i < g.mobs.length; i++) {
           const a = g.mobs[i];
-          if (isBoss(a) || a.vy || a.kind === 'f') continue;
+          if (g.chill || isBoss(a) || a.dash || a.wind || a.vy || a.kind === 'f') continue;
           for (let j = i + 1; j < g.mobs.length; j++) {
             const b = g.mobs[j];
-            if (a.p !== b.p || isBoss(b) || b.vy || b.kind === 'f') continue;
+            if (a.p !== b.p || isBoss(b) || b.dash || b.wind || b.vy || b.kind === 'f') continue;
             const [l, r] = a.x < b.x ? [a, b] : [b, a];
             const overlap = l.r + r.r + 2 - (r.x - l.x);
             if (overlap <= 0) continue;
@@ -2294,7 +2357,8 @@
         g.balls = g.balls.filter((b) => b.life > 0 && b.y < 600);
         g.mobs = g.mobs.filter((e) => e.hp > 0);
         if (!g.mobs.length) {
-          cleared();
+          if (g.reserve.length) secondWave();
+          else cleared();
           return;
         }
         for (const a of g.bad) {
@@ -2308,11 +2372,11 @@
           if (a.y > floorY + 6 || a.x < 0 || a.x > W) a.t = 0;
         }
         g.bad = g.bad.filter((a) => a.t > 0);
-        for (const h of g.players) {
-          if (h.inv > 0) continue;
+        if (!g.player.inv) {
+          const h = g.player;
           const body = { x: h.x, y: h.y - 32 };
           for (const e of g.mobs) {
-            if (e.hurt || e.stun) continue;
+            if (g.chill || e.hurt || e.stun) continue;
             const dy = h.y - e.y;
             if (abs(body.x - e.x) < e.r + 11 && dy > -e.r + 3 && dy < e.r + 55) {
               if (h.vy > 70 && dy < 0) {
@@ -2338,7 +2402,20 @@
         blue = '#93d7fa',
         teal = '#6ed7bf',
         plum = '#b8a6fb';
-      const paints = { p: coral, j: blue, h: teal, s: '#ffb259', f: plum, K: coral, Q: plum, Y: blue };
+      const paints = {
+        p: coral,
+        j: blue,
+        h: teal,
+        s: '#ffb259',
+        f: plum,
+        d: '#74d6ef',
+        b: '#f696b8',
+        m: '#f696b8',
+        g: GOLD,
+        K: coral,
+        Q: plum,
+        Y: blue,
+      };
       function line(x, y, u, v, color = INK, w = 2) {
         path([x, y, u, v], color, w);
       }
@@ -2373,46 +2450,6 @@
           oval(u + dir * 2.3 + 0.65, y - 1.15, 0.8, 0.85, WHITE, null);
         }
       }
-      const outfits = [
-        [0, 'Beanie'],
-        [3, 'Goggles'],
-        [10, 'Bunny ears'],
-        [20, 'Ear warmers'],
-        [32, 'Yeti horns'],
-        [45, 'Crown'],
-      ];
-      const hatCount = () => outfits.filter(([n]) => n <= totalStars()).length;
-      function hat(x, y, c, t) {
-        const k = prefs.hat;
-        if (k === 0 || k === 1) cap(x, y, c, t);
-        push(x, y, -0.15);
-        if (k === 1) {
-          box(-9, 3, 21, 8, 3, '#8fd8ff', INK, 2);
-          line(1, 5, 5, 1, WHITE, 2);
-        } else if (k === 2) {
-          for (const i of [-1, 1]) {
-            push(i * 6, -4, i * 0.33 + sin(t * 0.5) * 0.09);
-            oval(0, -8, 4.8, 13, WHITE, INK, 2);
-            oval(0, -9, 2.4, 8, c, null);
-            pop();
-          }
-          box(-13, -4, 26, 7, 3, c, INK, 2);
-        } else if (k === 3) {
-          ctx.beginPath();
-          ctx.arc(0, 6, 13, PI, TAU);
-          finish(null, INK, 4);
-          oval(-9, 6, 7, 8, c, INK, 2);
-          oval(-10, 4, 2, 2, WHITE, null);
-        } else if (k === 4) {
-          for (const d of [-1, 1]) path([d * 5, -1, d * 17, -16, d * 16, -3, d * 7, 4], INK, 2, WHITE);
-          box(-13, -6, 26, 10, 5, c, INK, 2.2);
-        } else if (k === 5) {
-          path([-11, 2, -15, -15, -6, -8, 0, -19, 6, -8, 15, -15, 11, 2], INK, 2, c);
-          box(-11, -3, 22, 6, 2, WHITE, INK, 2);
-          oval(0, -5, 3, 3, coral, INK, 1.8);
-        }
-        pop();
-      }
       function cap(x, y, c, t) {
         push(x, y, -0.15);
         ctx.beginPath();
@@ -2434,12 +2471,15 @@
           bob = sin(t * 9),
           boss = isBoss(e),
           s = r / 21;
-        const bend = e.wind > 0 ? 0.15 : e.flash > 0 ? 0.22 : !e.vy ? bob * 0.027 : 0;
+        const bend = e.wind > 0 ? (k === 'd' ? 0.29 : 0.15) : e.flash > 0 ? 0.22 : !e.vy ? bob * 0.027 : 0;
         push(x, y + 21 * bend * s, 0, s);
         ctx.scale(1 + bend, 1 - bend);
         const roll = e.stun ? sin(t * 24) * 0.13 : 0;
         ctx.rotate(roll);
         for (const u of [-1, 1]) {
+          if (k === 'd') {
+            line(u * 10 - 7, 21, u * 10 + 7, 21, INK, 2.3);
+          }
           if (k === 'j') {
             push(u * 10, -16, u * 0.3 + sin(t * 6) * 0.11);
             oval(0, -6, 5, 12, c, INK, 1.9);
@@ -2473,6 +2513,19 @@
           line(-4, 1, 4, 1, c, 3);
           pop();
         }
+        if (k === 'd') {
+          // A racing band with two tails pointing away from the dash.
+          path([-d * 15, -14, -d * 31, -19, -d * 27, -13, -d * 31, -9, -d * 15, -10], INK, 1.6, coral);
+          box(-19, -17, 38, 6, 3, coral, INK, 1.8);
+        }
+        if (k === 'b' || k === 'm') {
+          for (const u of [-1, 1]) {
+            push(u * 5, -22, u * 0.6);
+            oval(0, -3, 4.3, 8, '#7dd5a3', INK, 1.9);
+            pop();
+          }
+        }
+        if (k === 'g') sparkle(0, -24, 8 + sin(t * 7), BUTTER);
         if (k === 'h' && e.hp > 1) {
           ctx.beginPath();
           ctx.arc(0, -8, 17.5, PI, TAU);
@@ -2506,7 +2559,7 @@
           oval(0, -27, 2.8, 2.8, coral, INK, 1.4);
         }
         pop();
-        if (e.wind > 0) {
+        if (e.wind > 0 && !g.chill) {
           push(x, y - r - (boss ? 43 : 29), 0.1 * sin(t * 19));
           oval(0, 0, 12, 13, '#fa6056');
           label('!', 0, 1, 18, WHITE, 1);
@@ -2549,8 +2602,8 @@
         const hip = [0, -59 + bend],
           chest = [6 + 10 * run + 6 * cast - 3 * pack, -91 + bend + run * 3];
         const foot = (k) => [
-          k * (13 * (1 - run) + stride * 26 + air * 19),
-          -4 - max(0, k * cos(u)) * run * 22 - air * (k === 1 ? 21 : 10),
+          k * (13 * (1 - run) + stride * 24 + air * 16),
+          -4 - max(0, k * cos(u)) * run * 19 - air * (k === 1 ? 21 : 10),
         ];
         const pose = mk({
           hip,
@@ -2558,8 +2611,8 @@
           head: [chest[0] + 4, chest[1] - 22],
           fF: foot(1),
           fB: foot(-1),
-          hF: [chest[0] + 21 - 10 * stride + 17 * cast + 5 * pack, chest[1] + 29 + 6 * stride - 21 * cast - 12 * pack],
-          hB: [chest[0] + 17 + 9 * stride + 15 * cast + 12 * pack, chest[1] + 28 - 5 * stride - 24 * cast - 11 * pack],
+          hF: [chest[0] + 24 - 11 * stride + 14 * cast + 3 * pack, chest[1] + 25 + 6 * stride - 17 * cast - 9 * pack],
+          hB: [chest[0] + 11 + 8 * stride + 19 * cast + 15 * pack, chest[1] + 35 - 4 * stride - 28 * cast - 15 * pack],
           hang: 0,
         });
         if (cover)
@@ -2570,7 +2623,7 @@
             hF: [60, -57],
             hB: [63, -74],
             fF: [28, -5],
-            fB: [-36, -5],
+            fB: [-43, -11],
           });
         return pose;
       }
@@ -2593,26 +2646,29 @@
       function rider(h, t, scale = 0.596, cover = false, id = 'rider') {
         const pose = h.pose || targetPose(h, cover),
           run = h.run;
-        const col = h.i ? '#5bd3ce' : GOLD;
+        const col = GOLD;
         if (h.inv > 0 && sin(31 * h.inv) < 0) ctx.globalAlpha = 0.48;
         if (h.shield) oval(h.x, h.y - 36, 45, 48, '#9fe7ff38', '#70cbe4', 2);
-        drawFigure({ id: id + h.i, pose }, h.x, h.y, 1.1 * sin(t * 4), {
+        drawFigure({ id, pose }, h.x, h.y, 1.1 * sin(t * 4), {
           scale,
           flip: h.dir < 0,
           lw: 1.08,
           under(J) {
             const [x, y] = J.chest;
-            const fl = sin(t * 8) * 3;
-            const tip = x - 44 - run * 14;
-            const tail = [x, y - 2, x - 17, y - 7 + fl, tip + 8, y - 3 - fl, tip, y - 7 - fl];
-            path(tail, INK, 10);
-            path(tail, col, 6);
-            line(tip + 10, y - 6 - fl, tip + 9, y - fl, WHITE, 2.7);
+            // One soft ribbon, held lower when standing still.
+            const wave = sin(t * 6) * (1.4 + 2 * run);
+            const tip = x - 28 - run * 13;
+            ctx.beginPath();
+            ctx.moveTo(x, y - 6);
+            ctx.bezierCurveTo(x - 11, y - 12 + wave, tip + 10, y + 8 - 14 * run, tip, y + 4 - 14 * run - wave);
+            ctx.lineTo(tip - 2, y + 11 - 14 * run - wave);
+            ctx.bezierCurveTo(tip + 11, y + 16 - 14 * run, x - 11, y - 4 + wave, x, y + 1);
+            ctx.closePath();
+            finish(col, INK, 1.9);
           },
           over(J) {
             const [x, y] = J.chest;
-            box(x - 9, y - 8, 18, 9, 3.8, col, INK, 1.9);
-            hat(J.head[0] - 1, J.head[1] - 6, col, t * 6);
+            box(x - 8, y - 8, 16, 8, 4, col, INK, 1.8);
             if (h.charge > 0) {
               snow(J.handF[0] + 9, J.handF[1] + 2, 9 + (26 * h.charge) / 0.67);
             }
@@ -2620,37 +2676,26 @@
         });
         ctx.globalAlpha = 1;
         if (h.charge > 0.04) {
-          box(h.x - 18, h.y - 92, 36, 6, 3, WHITE, INK, 1.4);
-          box(h.x - 17, h.y - 91, max(3, (h.charge / 0.67) * 34), 4, 2, col, null);
+          box(h.x - 15, h.y - 83, 30, 5, 2.5, WHITE, INK, 1.3);
+          box(h.x - 14, h.y - 82, max(3, (h.charge / 0.67) * 28), 3, 1.5, col, null);
         }
       }
-      function coverScene(t, small = false) {
-        const dummy = hero(0);
+      function coverScene(t) {
+        const dummy = hero();
         dummy.x = -58;
         dummy.y = 60;
         dummy.run = 0.85;
-        push(0, 0, 0, 0.87);
-        for (const [x, y, w] of [
-          [-148, 13, 29],
-          [-157, 24, 17],
-          [-131, 38, 25],
-        ])
-          line(x, y, x + w, y, INK, 2.1);
-        line(-141, 58, 139, 58, INK, 2);
+        push(-5, 0, 0, 1);
+        line(-124, 58, 125, 58, INK, 1.65);
         rider(dummy, t, 1.04, true, 'cover');
-        snow(56, 1, 56, t * 0.5, !small);
-        for (const [x, y, r] of [
-          [127, 39, 6],
-          [138, 30, 3],
-          [140, 51, 5],
-          [116, 54, 4],
-          [-126, 53, 3],
-        ])
-          oval(x, y, r, r, WHITE, INK, 1.7);
-        if (!small) {
-          sparkle(119, -42, 8);
-          sparkle(132, -23, 4);
-        }
+        oval(56, 1, 56, 56, WHITE, INK, 2.8);
+        ctx.beginPath();
+        ctx.arc(56, 1, 53, -0.15, 2.24);
+        ctx.quadraticCurveTo(89, 53, 108, -7);
+        finish('#d9edfa', null);
+        push(48, -6, -0.29, 1.78);
+        eyes(0, 0, -1, sin(t * 2.3) < -0.995);
+        pop();
         pop();
       }
 
@@ -2670,135 +2715,66 @@
         cache = null;
       }
       const hues = [
-        { ink: '#8faec2', ice: '#d4edfa', pole: '#d5e8ee', sky: '#ebf5fa', pine: '#abcfc9', flag: coral },
-        { ink: '#bd9d8d', ice: '#fae1bd', pole: '#ffead4', sky: '#fff2df', pine: '#a3c6b8', flag: '#ee8552' },
-        { ink: '#9c99be', ice: '#dfddff', pole: '#ede5fa', sky: '#f2effc', pine: '#abbad6', flag: '#a789fa' },
+        { ink: '#8daabc', ice: '#d4edfa', sky: '#e2f2fa' },
+        { ink: '#bd9687', ice: '#fae1bd', sky: '#ffedd7' },
+        { ink: '#9995bd', ice: '#dfddff', sky: '#eae8fc' },
       ];
       let cache;
-      function pine(x, y, s, h) {
-        push(x, y, 0, s);
-        box(-4, -18, 8, 18, 2, h.ink, null);
-        for (let i = 0; i < 3; i++) {
-          const w = 31 - 6 * i,
-            v = -16 - i * 22;
-          path([-w, v, 0, v - 46, w, v], h.ink, 1.55, h.pine);
-          path(
-            [-w * 0.87, v - 6, 0, v - 48, w * 0.88, v - 6, w * 0.4, v - 12, w * 0.1, v - 7, -w * 0.3, v - 14],
-            h.ink,
-            1.55,
-            WHITE,
-          );
-        }
-        pop();
-      }
-      function pillar(x, y, h) {
-        const base = floorY + 2,
-          w = 47;
-        push(x, y);
-        box(-w / 2, 0, w, base - y, 4, WHITE, h.ink, 1.8);
-        for (const i of [-1, 0, 1]) {
-          const a = i * 12;
-          box(a - 3, 20, 6, base - y - 38, 3, h.pole, null);
-          line(a - 3, 23, a - 3, base - y - 23, h.ink, 1);
-        }
-        for (const yy of [0, base - y - 22]) {
-          box(-29, yy, 58, 20, 5, h.pole, h.ink, 1.8);
-          box(-34, yy + 4, 68, 9, 3, WHITE, h.ink, 1.8);
-        }
-        ctx.beginPath();
-        ctx.moveTo(-33, 4);
-        ctx.quadraticCurveTo(-43, -9, -19, -9);
-        ctx.quadraticCurveTo(-11, -25, 10, -14);
-        ctx.quadraticCurveTo(41, -17, 34, 4);
-        ctx.lineTo(-33, 4);
-        finish(WHITE, h.ink, 1.8);
-        pop();
-      }
       function backdrop(h) {
-        const r = mulberry(32 + g.region * 122);
-        const sky = h.sky;
-        if (g.region === 2) {
-          oval(719, 56, 30, 30, '#fff2ba', h.ink, 1.6);
-          oval(731, 46, 26, 26, WHITE, null);
-          for (const [x, y] of [
-            [667, 42],
-            [767, 70],
-            [732, 14],
-            [135, 66],
-            [247, 94],
-          ]) {
-            path([x - 5, y, x + 5, y], h.ink, 2);
-            line(x, y - 6, x, y + 6, h.ink);
-          }
-        } else {
-          const x = g.region ? 788 : 146,
-            y = 103;
-          for (let i = 0; i < 12; i++) {
-            const a = (i * PI) / 6;
-            line(x + 41 * cos(a), y + 41 * sin(a), x + 51 * cos(a), y + 51 * sin(a), '#f2c265', 2.4);
-          }
-          oval(x, y, 33, 33, '#fff0b7', '#dfb976', 2);
-        }
-        for (let i = -2; i < 7; i++) {
-          const x = 185 * i + 58,
-            y = 150 + r() * 210;
-          path([x - 230, 540, x - 31, y + 37, x, y, x + 60, y + 74, x + 252, 540], h.ink, 1.4, sky);
+        // Keep the centre open and put the peaks at the sides of the board.
+        for (const edge of [-1, 1]) {
+          push(edge < 0 ? 0 : W, floorY);
+          ctx.scale(-edge, 1);
+          const x = edge < 0 ? 18 : 84;
+          const y = edge < 0 ? -270 : -230;
+          path([-360, 0, x, y, x + 310, 0], h.ink, 1.6, h.sky);
           path(
             [
-              x - 46,
-              y + 66,
+              x - 73,
+              (y * (x + 287)) / (x + 360),
               x,
               y,
-              x + 70,
-              y + 89,
-              x + 35,
-              y + 68,
-              x + 26,
-              y + 85,
-              x + 6,
-              y + 55,
-              x - 7,
-              y + 68,
-              x - 21,
-              y + 50,
+              x + 62,
+              y * 0.8,
+              x + 30,
+              y + 36,
+              x + 14,
+              y + 46,
+              x - 11,
+              y + 27,
+              x - 34,
+              y + 44,
             ],
             h.ink,
             1.5,
             WHITE,
           );
+          pop();
         }
-        for (let x = -350; x < 1290; x += 54 + r() * 43) pine(x, 498 + 32 * cos(0.012 * x), 0.54 + r() * 0.88, h);
         ctx.beginPath();
-        ctx.moveTo(-1000, 740);
-        ctx.lineTo(-1000, 486);
-        for (let x = -1000; x < 1860; x += 260) ctx.quadraticCurveTo(x + 130, 421 + r() * 41, x + 260, 486);
-        ctx.lineTo(2100, 740);
-        finish(WHITE, h.ink, 1.4);
-        for (const [x, y] of [
-          [-30, 112],
-          [990, 112],
-        ])
-          pillar(x, y, h);
-        for (const p of g.plats)
-          if (p.row === 1 && !p.type) {
-            pillar(round((p.r + p.l) * 0.5), p.y + 21, h);
+        ctx.moveTo(-800, 680);
+        ctx.lineTo(-800, 486);
+        ctx.quadraticCurveTo(-140, 355, 350, 510);
+        ctx.quadraticCurveTo(1000, 399, 1760, 493);
+        ctx.lineTo(1760, 680);
+        finish(WHITE, h.ink, 1.6);
+        if (g.region === 2) {
+          oval(719, 56, 30, 30, '#ffe39b', h.ink, 1.6);
+          oval(731, 46, 26, 26, WHITE, null);
+          for (const [x, y] of [
+            [667, 42],
+            [767, 70],
+            [732, 14],
+          ]) {
+            line(x - 4, y, x + 4, y, h.ink, 2);
+            line(x, y - 5, x, y + 5, h.ink, 2);
           }
-        for (let i = 0; i < 2; i++) {
-          const x = i ? 990 : -30;
-          ctx.beginPath();
-          ctx.moveTo(x, 98);
-          ctx.quadraticCurveTo(x + (i ? -141 : 141), 38, x + (i ? -322 : 322), -32);
-          finish(null, h.ink, 1.7);
-          for (let j = 0; j < 6; j++) {
-            const u = x + (i ? -1 : 1) * (37 + j * 37),
-              v = 98 - (37 + j * 37) * 0.411;
-            path(
-              [u - 9, v + (i ? -4 : 4), u + 9, v + (i ? 4 : -4), u + (i ? -5 : 5), v + 20],
-              h.ink,
-              1.25,
-              [h.flag, BUTTER, h.pine][j % 3],
-            );
+        } else if (g.region === 0) {
+          for (let i = 0; i < 8; i++) {
+            const a = (i * PI) / 4;
+            line(154 + 33 * cos(a), 63 + 33 * sin(a), 154 + 40 * cos(a), 63 + 40 * sin(a), '#efa916', 2);
           }
+          oval(154, 63, 24, 24, '#ffde78', '#e9af37', 1.7);
         }
       }
       // An elevated cable car travels in the distance in the second region.
@@ -2806,7 +2782,7 @@
         const a = (t * 0.038 + 0.18) % 1,
           x = -110 + a * 1180,
           y = 23 + 48 * a + 23 * sin(a * PI);
-        ctx.globalAlpha = 0.53;
+        ctx.globalAlpha = 0.27;
         ctx.beginPath();
         ctx.moveTo(-110, 23);
         ctx.quadraticCurveTo(475, 93, 1070, 71);
@@ -2839,7 +2815,7 @@
         }
       }
       function scene() {
-        if (!cache || cache.region !== g.region || cache.level !== g.n) {
+        if (!cache || cache.region !== g.region) {
           const paper = document.createElement('canvas');
           paper.width = cv.width;
           paper.height = cv.height;
@@ -2848,9 +2824,9 @@
             ctx.globalAlpha = 1;
             backdrop(hues[g.region]);
           });
-          cache = { paper, region: g.region, level: g.n };
+          cache = { paper, region: g.region };
         }
-        ctx.globalAlpha = 0.56;
+        ctx.globalAlpha = 0.32;
         ctx.drawImage(cache.paper, 0, 0, cw, ch);
         ctx.globalAlpha = 1;
       }
@@ -2863,15 +2839,8 @@
         }
         const c = p.type === 'move' ? '#ffe3a0' : h.ice;
         const r = mulberry(p.row * 431 + p.width + 27);
-        if (!floor) {
-          for (let i = 0; i < min(6, w / 52); i++) {
-            const x = 18 + r() * (w - 36),
-              len = 26 + r() * 19;
-            path([x - 6, 15, x, len, x + 6, 16], INK, 1.55, c);
-          }
-        }
         box(1, 5, w - 2, floor ? 36 : 21, 9, c, INK, 2.2);
-        for (let i = 21; i < w - 18; i += 53 + r() * 47) line(i, 20, i + 5, 14, '#ffffffde', 3);
+
         ctx.beginPath();
         ctx.moveTo(7, 0);
         ctx.lineTo(w - 7, 0);
@@ -2958,14 +2927,14 @@
         const t = motion.matches ? 0 : clock;
         const shake = motion.matches ? 0 : g.shake * 19;
         push(cam.x + shake * sin(t * 150), cam.y + shake * sin(t * 134), 0, cam.s);
-        const h = hues[g.region];
+        const palette = hues[g.region];
         if (g.region === 1) cabin(t);
-        for (let i = 0; i < 64; i++) {
+        for (let i = 0; i < (g.hot ? 52 : 14); i++) {
           const x = ((i * 403.5) % 1150) - 100 + sin(t + i) * 13,
             y = ((i * 117 + t * (18 + (i % 5) * 7)) % 685) - 100;
-          oval(x, y, 1.9, 1.9, WHITE, '#afc8db99', 0.8);
+          oval(x, y, 1.7, 1.7, '#c4d9e699', null);
         }
-        for (const p of g.plats) shelf(p, h);
+        for (const p of g.plats) shelf(p, palette);
         if (g.gate) gateArt(g.gate, t);
         if (!g.taken) prize(g.star.x, g.star.y, 'star', t);
         for (const a of g.items) if (a.t < 8 || sin(t * 23) > 0) prize(a.x, a.y, a.type, t);
@@ -2976,7 +2945,16 @@
             oval(e.mark, floorY - 4, 42 + 3 * sin(t * 14), 8, '#ff69523a', '#e35d4a', 1.8);
             ctx.setLineDash([]);
           }
+          if (e.dash) {
+            for (const y of [-5, 4])
+              line(e.x - e.dir * 27, e.y + y, e.x - e.dir * (y < 0 ? 42 : 36), e.y + y, '#568ea3', 2);
+          }
           puffArt(e, e.age);
+          if (g.chill) {
+            const r = e.r + 4;
+            box(e.x - r, e.y - r, 2 * r, 2 * r, 8, '#b9e9ff88', '#609dc9', 2);
+            line(e.x - r + 6, e.y - r + 13, e.x - r + 13, e.y - r + 6, WHITE, 3);
+          }
         }
         for (const a of g.bad) drawBad(a, t);
         for (const b of g.balls) {
@@ -2986,19 +2964,11 @@
             line(b.x - d * (b.r + 7), b.y + i * 6, b.x - d * (b.r + 17 + 4 * i), b.y + i * 6, '#7b8b99', 1.7);
           snow(b.x, b.y, b.r, b.spin, b.chain > 0);
         }
-        for (const h of g.players) {
-          shadow(h.x, h.y, 19);
-          rider(h, t);
-          if (mode === 'play' && (g.age < 2 || team > 1 || h.flurry > 0)) {
-            if (!h.charge && !g.clear)
-              painted(
-                h.flurry > 0 ? '×2' : team > 1 ? 'P' + (h.i + 1) : 'You',
-                h.x,
-                max(10, h.y - 93),
-                16,
-                h.i ? '#087b83' : AMBER,
-              );
-          }
+        const h = g.player;
+        shadow(h.x, h.y, 19);
+        rider(h, t);
+        if (mode === 'play' && !h.charge && !g.clear && h.flurry > 0) {
+          painted('×2', h.x, max(10, h.y - 93), 16, AMBER);
         }
         for (const b of g.bits) oval(b.x, b.y, b.r * (1 - b.t / 0.55), b.r * (1 - b.t / 0.55), b.c, '#374c5caa', 1.1);
         for (const w of g.words) {
@@ -3026,30 +2996,27 @@
         }
       }
       function readControls(h) {
-        const first = !h.i,
-          wasd = h.i || team === 1;
         const take = (...names) => {
           let found = false;
           for (const k of names) if (k && pressed.delete(k)) found = true;
           return found;
         };
-        const key = (arrow, letter) => !!((first && held.has(arrow)) || (wasd && held.has(letter)));
-        const pad = (n) => first && [...pointers.values()].includes(n);
+        const key = (arrow, letter) => held.has(arrow) || held.has(letter);
+        const pad = (n) => [...pointers.values()].includes(n);
         const left = key('ArrowLeft', 'KeyA') || pad('left'),
           right = key('ArrowRight', 'KeyD') || pad('right');
-        const roll = first ? 'Space' : 'KeyF';
         let x = Number(right) - Number(left);
-        if (first && aim) {
+        if (aim) {
           const dx = aim.x - h.x;
           x = abs(dx) > 24 ? sign(dx) : 0;
           if (dx) h.dir = sign(dx);
         }
         return {
           x,
-          jump: take(first && 'ArrowUp', wasd && 'KeyW', first && 'jump'),
-          drop: take(first && 'ArrowDown', wasd && 'KeyS', first && 'drop'),
-          hold: held.has(roll) || pad('roll') || (first && aim),
-          pressed: take(roll, first && 'roll'),
+          jump: take('ArrowUp', 'KeyW', 'jump'),
+          drop: take('ArrowDown', 'KeyS', 'drop'),
+          hold: held.has('Space') || pad('roll') || aim,
+          pressed: take('Space', 'roll'),
         };
       }
       // Bot uses the same input edges, gravity and cooldowns as keyboard play.
@@ -3086,48 +3053,21 @@
         $('sound').setAttribute('aria-label', prefs.quiet ? 'Enable sound' : 'Mute');
       }
       function medals(bits) {
-        return [1, 2, 4].map((b) => (bits & b ? '<b>★</b>' : '★')).join('');
+        return [1, 2, 4].map((b) => (bits & b ? '<b>★</b>' : '<span>★</span>')).join('');
       }
       function tip() {
-        const pair = team === 2;
+        if (g.chill) return 'Freeze!   ' + Math.ceil(g.chill) + 's';
         if (g.hot) return 'Blizzard! Dodge the red ice.';
         if (g.par - g.age < 5) return 'Blizzard in ' + Math.ceil(g.par - g.age) + '…';
         if (g.lap && g.age < 4) return 'Lap ' + (g.lap + 1) + ' · Faster puffs and a new route!';
         if (g.n === 1) {
-          if (!g.shot)
-            return touch.matches
-              ? 'Hold Roll, then let go!'
-              : pair
-                ? 'Space or F to roll a snowball'
-                : 'Hold Space to pack snow, release to roll';
-          if (g.players.every((h) => !h.jumps && h.on?.row === 0) && g.age < 10)
+          if (!g.shot) return touch.matches ? 'Hold Roll, then let go!' : 'Hold Space to pack snow, release to roll';
+          if (!g.player.jumps && g.player.on?.row === 0 && g.age < 10)
             return touch.matches ? 'Tap ↑ twice to double jump' : 'Press ↑ twice to double jump';
           if (!g.taken) return 'Grab the star and finish the hill to heal!';
           return touch.matches ? 'Swipe down on ↑ to drop through a ledge' : 'Press ↓ to drop through a ledge';
         }
-        if (g.gate && g.age < 7) return 'Roll into the purple gate to reach higher ledges!';
-        if (g.age > 7) return '';
-        if (g.boss?.hp > 0)
-          return [
-            'Leap over the shockwaves!',
-            'Jump and roll to catch the queen!',
-            'Dodge the ice and jump the shockwaves!',
-          ][g.region];
-        return (
-          [
-            '',
-            'Double jump to reach the top',
-            'Yellow springs launch you and your snowballs!',
-            'A big snowball cracks a helmet in one hit',
-            '',
-            'Ride the moving lifts',
-            'Roll through red sneezes to block them!',
-            'Catch a flyer in midair',
-            'Jump on a puff to bounce',
-            '',
-            'Watch for double rolls and bubbles!',
-          ][g.index] || ''
-        );
+        return g.age < 6 ? g.challenge : '';
       }
       function refresh(force = false) {
         const live = mode === 'play';
@@ -3154,10 +3094,11 @@
         const count = g.mobs.filter((e) => e.hp > 0).length;
         const txt =
           (g.taken ? '★ ' : '☆ ') +
+          (g.wave ? 'Wave ' + g.wave + '/2 · ' : '') +
           (boss ? 'Boss · ' + g.boss.hp + ' HP' : count + ' puff' + (count === 1 ? '' : 's') + ' left');
         if (force || txt !== g.goalText || g.lastLevel !== g.n) {
           $('goal').textContent = txt;
-          $('number').textContent = 'Hill ' + g.n;
+          $('number').textContent = 'Hill ' + g.n + (g.lap ? '' : '/' + hills.length);
           $('name').textContent = g.name;
           $('hp').hidden = !boss;
           if (boss) $('hp').firstChild.style.width = (g.boss.hp / g.boss.maxHp) * 100 + '%';
@@ -3166,34 +3107,29 @@
         }
         const text = tip();
         if ($('hint').textContent !== text) $('hint').textContent = text;
-        const won = g.clear > 0 && live;
-        $('hint').hidden = !text || won || !live || !!g.dead;
-        if (won && $('banner').hidden) {
-          $('win').textContent = g.prize
-            ? outfits[g.prize][1] + ' unlocked!'
-            : g.index === 14
-              ? 'Summit reached!'
-              : g.badge === 7
-                ? 'Perfect hill!'
-                : 'Hill clear!';
-          $('medals').innerHTML = medals(g.badge);
-          $('next').textContent =
-            '+' +
-            g.bonus +
-            ' points' +
-            (g.refill ? ' · +1 heart' : '') +
-            ' · ' +
-            (g.index === 14 ? 'Next lap, faster puffs!' : levelTitle(g.n + 1) + ' next');
-        }
-        $('banner').hidden = !won;
+        $('hint').hidden = !text || !live || !!g.dead || !!g.clear;
       }
-      function playerChoice(n) {
-        team = n;
-        for (const [i, b] of [...$('party').children].entries()) b.setAttribute('aria-pressed', String(n === i + 1));
-        $('keys').innerHTML = $('remind').innerHTML =
-          team === 1
-            ? '<span><kbd>← →</kbd> Move</span><span><kbd>↑</kbd> Jump</span><span><kbd>Space</kbd> Roll</span>'
-            : '<span>Yellow <kbd>← ↑ →</kbd> + <kbd>Space</kbd></span><span>Mint <kbd>W A D</kbd> + <kbd>F</kbd></span>';
+      function showWin() {
+        const summit = g.index === hills.length - 1;
+        $('medals').setAttribute('aria-label', stars(g.badge) + ' of 3 stars');
+        $('win').textContent = summit ? 'Summit reached!' : g.badge === 7 ? 'Perfect hill!' : 'Hill clear!';
+        $('medals').innerHTML = medals(g.badge);
+        const reward = g.bonus ? '+' + g.bonus + ' bonus points' : g.points.toLocaleString('en-GB') + ' points';
+        $('bonus').textContent = reward + (g.refill ? ' · +1 heart' : '');
+        $('next').textContent = 'Hill ' + (g.n + 1) + ' · ' + levelTitle(g.n + 1);
+        $('challenge').textContent = summit ? 'A faster lap with a new mix of puffs.' : hills[g.index + 1][4];
+        $('nextLabel').textContent = summit ? 'Next lap' : 'Next hill';
+        card('winCard');
+        $('nextBtn').focus({ preventScroll: true });
+        if (BOT) g.botNext = 1.25;
+      }
+      function advance() {
+        if (mode !== 'winCard') return;
+        resetInputs();
+        loadHill(g.n + 1);
+        card('play');
+        last = performance.now();
+        tune([523, 659, 784], 0.07);
       }
       function card(next) {
         mode = next;
@@ -3204,73 +3140,23 @@
         for (const el of document.querySelectorAll('.card')) el.classList.toggle('show', el.id === mode);
         for (const id of ['hud', 'hill', 'tools']) $(id).hidden = show;
         $('pad').hidden = show || !touch.matches;
-        $('banner').hidden = $('hint').hidden = true;
+        $('hint').hidden = true;
         if (!show) refresh(true);
         if (mode === 'startCard') {
           $('record').textContent = 'Best ' + prefs.best + '   ·   ' + totalStars() + ' / 45 stars';
-          $('playLabel').textContent = selected === 1 ? 'Play' : 'Play hill ' + selected;
+          $('playLabel').textContent =
+            selected === 1 ? (prefs.top > 1 ? 'Play from hill 1' : 'Play') : 'Continue · Hill ' + selected;
           drawCover();
-          closet();
+          $('record').hidden = !prefs.best && !totalStars();
         }
         if (mode === 'pauseCard') {
           $('where').textContent = 'Hill ' + g.n + ' · ' + g.name;
           $('moveTip').textContent = touch.matches
             ? 'Swipe down on ↑ to drop through a ledge'
-            : team === 2
-              ? 'Drop through a ledge with ↓ or S'
-              : 'Press ↓ to drop through a ledge';
+            : 'Press ↓ to drop through a ledge';
         }
         if (mode === 'endCard') $('retry').textContent = 'Retry hill ' + selected;
-        for (const btn of document.querySelectorAll('.mapBtn'))
-          btn.textContent = 'Choose hill · ' + min(15, prefs.top) + '/15';
       }
-      function openMap() {
-        from = mode;
-        $('hills').replaceChildren();
-        for (const [index, name] of regions.entries()) {
-          const title = document.createElement('h3'),
-            group = document.createElement('div');
-          title.textContent = name;
-          $('hills').append(title, group);
-          for (let j = 0; j < 5; j++) {
-            const i = index * 5 + j,
-              b = document.createElement('button');
-            b.innerHTML = i + 1 + '<small>' + medals(prefs.badges[i] || 0) + '</small>';
-            b.title = hills[i][0];
-            b.setAttribute(
-              'aria-label',
-              'Hill ' + (i + 1) + ', ' + b.title + ', ' + stars(prefs.badges[i] || 0) + ' stars',
-            );
-            b.disabled = i >= prefs.top;
-            b.classList.toggle('current', selected === i + 1);
-            b.onclick = () => {
-              selected = i + 1;
-              start();
-            };
-            group.append(b);
-          }
-        }
-        const next = outfits[hatCount()];
-        const remaining = next ? next[0] - totalStars() : 0;
-        $('reward').textContent = next
-          ? remaining + (remaining === 1 ? ' more star for ' : ' more stars for ') + next[1]
-          : 'All hats unlocked!';
-        $('lap').hidden = prefs.top <= 15;
-        $('lap').textContent = 'Continue at hill ' + prefs.top + ' →';
-        card('levelCard');
-      }
-      function closet() {
-        $('wardrobe').hidden = hatCount() === 1;
-        $('hat').textContent = 'Switch hat · ' + outfits[prefs.hat][1] + ' ↻';
-      }
-      $('hat').onclick = () => {
-        prefs.hat = (prefs.hat + 1) % hatCount();
-        save();
-        closet();
-        drawCover();
-        note(510, 721);
-        $('hat').blur();
-      };
       function drawCover() {
         onCanvas($('cover'), () => {
           push(465, 193, 0, 3.05);
@@ -3279,29 +3165,42 @@
         });
       }
       function endScene() {
-        for (const [i, k] of ['p', 'j', 'h', 'f'].entries()) {
-          puffArt({ kind: k, x: i * 63 - 93, y: 11, r: 25, hp: 2, dir: i < 2 ? 1 : -1 }, i + 1);
-        }
-        line(-135, 37, 135, 37);
+        // A single puff peeking out of the snow.
+        push(292, 140, -0.12, 3.8);
+        puffArt({ kind: 'p', x: 0, y: 0, r: 26, hp: 1, dir: 1 }, 0.24);
+        pop();
+        push(292, 135, 0, 3.9);
+        ctx.beginPath();
+        ctx.moveTo(-66, 13);
+        ctx.quadraticCurveTo(-51, 6, -32, 9);
+        ctx.bezierCurveTo(-24, 4, -13, 7, -8, 9);
+        ctx.quadraticCurveTo(6, 12, 22, 7);
+        ctx.quadraticCurveTo(37, 1, 51, 11);
+        ctx.lineTo(66, 11);
+        finish(null, INK, 4);
+        ctx.lineTo(66, 30);
+        ctx.lineTo(-66, 30);
+        ctx.fillStyle = WHITE;
+        ctx.fill();
+        pop();
       }
       function finishGame(quit = false) {
         resetInputs();
         window.__lastRun = { score: g.points, time: g.time };
-        $('newBest').hidden = g.points <= g.bestAtStart;
+        const record = g.points > g.bestAtStart;
+        $('newBest').hidden = !record;
+        $('endBest').hidden = record || g.points === prefs.best;
         prefs.best = max(g.points, prefs.best);
         prefs.plays++;
         save();
-        $('endScore').textContent = g.points;
-        $('endBest').textContent = prefs.best;
+        $('endScore').textContent = g.points.toLocaleString('en-GB');
+        $('endBest').textContent = 'Best ' + prefs.best.toLocaleString('en-GB');
         $('chain').textContent = g.maxChain + '×';
         $('reason').textContent = quit ? 'Run finished' : 'Snowed in!';
-        $('round').textContent =
-          g.clears + (g.clears === 1 ? ' hill cleared · ' : ' hills cleared · ') + totalStars() + ' / 45 stars';
-        onCanvas($('endArt'), () => {
-          push(465, 191, 0, 3.2);
-          endScene();
-          pop();
-        });
+        $('round').textContent = g.clears;
+        $('clearsLabel').textContent = g.clears === 1 ? 'Hill cleared' : 'Hills cleared';
+        $('starTotal').textContent = totalStars() + ' / 45';
+        onCanvas($('endArt'), endScene);
         selected = g.n;
         card('endCard');
         tune([494, 392, 294, 196], 0.117);
@@ -3335,7 +3234,7 @@
       function pause() {
         if (mode === 'play' && !g.dead && !BOT) {
           resetInputs();
-          for (const h of g.players) h.charge = h.pending = 0;
+          g.player.charge = g.player.pending = 0;
           card('pauseCard');
         }
       }
@@ -3365,35 +3264,28 @@
         setTimeout(() => $('toast').classList.remove('on'), 1450);
       };
       $('quit').onclick = () => finishGame(true);
-      $('home').onclick = () => card('startCard');
-      $('back').onclick = () => card(from);
-      $('lap').onclick = () => {
-        selected = prefs.top;
-        start();
+      $('home').onclick = () => {
+        selected = 1;
+        card('startCard');
       };
-      for (const b of document.querySelectorAll('.mapBtn')) b.onclick = openMap;
-      for (const [i, b] of [...$('party').children].entries())
-        b.onclick = () => {
-          playerChoice(i + 1);
-          b.blur();
-        };
+      $('nextBtn').onclick = advance;
       addEventListener('keydown', (e) => {
         const k = e.code;
         if (e.metaKey || e.altKey || e.ctrlKey) return;
         if (mode !== 'play') {
-          if (e.repeat) return;
-          if (k === 'Escape' && mode === 'levelCard') {
-            card(from);
+          if (e.repeat) {
+            if (k === 'Space' || k === 'Enter') e.preventDefault();
             return;
           }
           if (mode === 'pauseCard' && (k === 'KeyP' || k === 'Escape')) {
             resume();
             return;
           }
-          if (mode === 'levelCard' || (k !== 'Space' && k !== 'Enter')) return;
+          if (k !== 'Space' && k !== 'Enter') return;
           if (document.activeElement.matches('button:focus-visible') && document.activeElement.offsetWidth) return;
           e.preventDefault();
-          if (mode === 'pauseCard') resume();
+          if (mode === 'winCard') advance();
+          else if (mode === 'pauseCard') resume();
           else start();
           return;
         }
@@ -3405,20 +3297,7 @@
           if (!e.repeat) $('sound').click();
           return;
         }
-        if (
-          ![
-            'Space',
-            'KeyW',
-            'KeyA',
-            'KeyS',
-            'KeyD',
-            'KeyF',
-            'ArrowLeft',
-            'ArrowRight',
-            'ArrowUp',
-            'ArrowDown',
-          ].includes(k)
-        )
+        if (!['Space', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(k))
           return;
         e.preventDefault();
         if (e.repeat || g.clear || g.dead) return;
@@ -3431,7 +3310,7 @@
           e.preventDefault();
           b.setPointerCapture(e.pointerId);
           pointers.set(e.pointerId, b.dataset.input);
-          if (b.dataset.input === 'jump' && g.players[0].on?.row) {
+          if (b.dataset.input === 'jump' && g.player.on?.row) {
             // A contact on a ledge can swipe down; a short press still jumps.
             b.dataset.start = e.clientY;
             b.jumpTimer = setTimeout(() => {
@@ -3466,7 +3345,7 @@
         e.preventDefault();
         cv.setPointerCapture(e.pointerId);
         aim = { x: (e.clientX - cam.x) / cam.s };
-        if ((e.clientY - cam.y) / cam.s < g.players[0].y - 90) pressed.add('jump');
+        if ((e.clientY - cam.y) / cam.s < g.player.y - 90) pressed.add('jump');
         pressed.add('roll');
       };
       cv.onpointermove = (e) => {
@@ -3489,6 +3368,9 @@
             clock += dt;
             for (let remain = dt; remain > 0 && mode === 'play'; remain -= 1 / 120) stepGame(min(remain, 1 / 120));
             render();
+          } else if (mode === 'winCard' && BOT) {
+            g.botNext -= dt;
+            if (g.botNext <= 0) advance();
           } else if (mode === 'startCard' && !motion.matches) {
             clock += dt;
             drawCover();
@@ -3499,7 +3381,7 @@
       g = { random: mulberry(47), points: 0, lives: 3 };
       fitView();
       loadHill(1);
-      playerChoice(1);
+      $('remind').innerHTML = $('keys').innerHTML;
       muteIcon();
       card('startCard');
       render();
