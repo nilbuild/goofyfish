@@ -60,7 +60,7 @@ const allGames: Game[] = [
     name: 'Snowball Panic',
     tagline: 'Roll up the puffs, bounce off walls and start a snowball chain',
     description:
-      'Roll through 15 snowy hills. Dodge skaters, split berry puffs and catch golden puffs to freeze the hill. Collect 45 stars, beat three bosses and take another lap.',
+      'Roll through 35 hills across seven worlds. Dodge diving bats, ride conveyor belts and bubble jets, and outrun lightning. Collect 105 stars, beat seven bosses and take on endless hills.',
     addedAt: '2026-12-14',
     controls: 'arrows',
   },
