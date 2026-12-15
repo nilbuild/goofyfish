@@ -434,8 +434,8 @@
         text-wrap: balance;
       }
       #cover {
-        max-width: 245px;
-        margin: 0 auto 10px;
+        max-width: 225px;
+        margin: 0 auto 20px;
       }
       .keys {
         font-size: 14px;
@@ -470,11 +470,27 @@
         color: #747777;
         font-size: 14px;
       }
-      /* A single score, with the other run details kept together below it. */
-      #overlay:has(#startCard.show) {
-        background: rgba(232, 238, 244, 0.58);
-        backdrop-filter: blur(2px);
+      #startCard {
+        border: none;
+        box-shadow: 0 10px 36px #24354a12;
+        padding-block: 32px;
       }
+      #startCard .title {
+        -webkit-text-stroke: 0.55px;
+        letter-spacing: -0.8px;
+      }
+      #startCard .tag {
+        margin: 14px 0 24px;
+      }
+      #keys {
+        margin: 0 0 24px;
+        column-gap: 20px;
+      }
+      #record {
+        margin: 20px 0 0;
+        font-size: 13px;
+      }
+      #overlay:has(#startCard.show),
       #overlay:has(#winCard.show),
       #overlay:has(#endCard.show) {
         background: rgba(239, 244, 248, 0.73);
@@ -638,12 +654,6 @@
         text-wrap: balance;
         margin-top: 5px;
       }
-      #record {
-        margin: 16px 0 3px;
-      }
-      #startCard {
-        padding-bottom: 25px;
-      }
       #medals {
         display: flex;
         justify-content: center;
@@ -769,8 +779,21 @@
         .card {
           padding: 14px 20px;
         }
+        #startCard {
+          padding-block: 20px;
+        }
         #cover {
-          max-width: 43%;
+          max-width: 48%;
+          margin-bottom: 14px;
+        }
+        #startCard .tag {
+          margin: 10px 0 16px;
+        }
+        #keys {
+          margin-bottom: 16px;
+        }
+        #record {
+          margin-top: 14px;
         }
         .title {
           font-size: 28px;
@@ -882,9 +905,7 @@
           <span><kbd>← →</kbd> Move</span><span><kbd>↑</kbd> Jump</span><span><kbd>Space</kbd> Roll</span>
         </div>
         <div class="actions">
-          <button class="btn primary" id="playBtn">
-            <span id="playLabel">Play</span> <kbd class="kbd-only">Space</kbd>
-          </button>
+          <button class="btn primary" id="playBtn" aria-keyshortcuts="Space Enter">Play</button>
         </div>
         <div class="foot" id="record"></div>
       </section>
@@ -3335,7 +3356,6 @@
         dummy.y = 60;
         dummy.run = 0.85;
         push(-5, 0, 0, 1);
-        line(-124, 58, 125, 58, INK, 1.65);
         rider(dummy, t, 1.04, true, 'cover');
         oval(56, 1, 56, 56, WHITE, INK, 2.8);
         ctx.beginPath();
@@ -3943,8 +3963,9 @@
         $('hint').hidden = true;
         if (!show) refresh(true);
         if (mode === 'startCard') {
-          $('record').textContent = 'Best ' + prefs.best + '   ·   ' + totalStars() + ' / ' + starGoal + ' stars';
-          $('playLabel').textContent =
+          $('record').textContent =
+            'Best ' + prefs.best.toLocaleString('en-GB') + '  ·  ' + totalStars() + ' / ' + starGoal + ' stars';
+          $('playBtn').textContent =
             selected === 1 ? (prefs.top > 1 ? 'Play from hill 1' : 'Play') : 'Continue · Hill ' + selected;
           drawCover();
           $('record').hidden = !prefs.best && !totalStars();
@@ -4024,6 +4045,7 @@
             1,
           );
           push(540, 799, 0, 3.4);
+          line(-129, 58, 120, 58, INK, 1.65);
           coverScene(0.41);
           pop();
           label('Snowball Panic', 540, 1137, 92, INK, 3);
